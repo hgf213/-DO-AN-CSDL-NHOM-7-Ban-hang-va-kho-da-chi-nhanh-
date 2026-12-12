@@ -1,0 +1,23 @@
+# Sao lưu thô & file hệ thống
+_raw_members/
+.DS_Store
+Thumbs.db
+
+# Node.js / Next.js Frontend
+node_modules/
+.next/
+out/
+npm-debug.log*
+.env.local
+.env*.local
+
+# Java / Maven Backend
+target/
+*.jar
+*.war
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.iml
