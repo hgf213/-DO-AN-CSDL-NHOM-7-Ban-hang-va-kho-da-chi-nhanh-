@@ -1,64 +1,61 @@
 # ĐỒ ÁN CƠ SỞ DỮ LIỆU — NHÓM 7: HỆ THỐNG QUẢN LÝ BÁN HÀNG & KHO ĐA CHI NHÁNH
 
-> **Mục tiêu mốc kiểm tra tiến độ**: Hoàn thành tối thiểu **70% khối lượng trước 22h00 Thứ Ba (15/12/2026)** để báo cáo tiến độ với Giảng viên vào **Sáng Thứ Tư (16/12/2026)**.
-> **Trạng thái hiện tại**: **✅ Đạt ~75% khối lượng** — Toàn bộ CSDL (26 bảng + 4 Temporal + 6 Trigger + 55 SP + 25 View + 20 Function), Backend Spring Boot và Frontend Next.js đã được chuẩn hóa, tích hợp và kiểm thử thực tế **0 lỗi**.
-> 👉 Xem chi tiết đầy đủ tại: [**TIEN_DO_DU_AN.md**](./TIEN_DO_DU_AN.md)
+> **Lộ trình 2 cột mốc chính của Nhóm 7:**
+> - **Chặng 1 — Mốc 70% (Báo cáo giữa kỳ):** Hoàn thành & gộp Pull Request Đợt 1 **trước 22h00 Thứ Ba (15/12/2026)** để báo cáo tiến độ với Giảng viên vào **Thứ Tư (16/12/2026)** — PR ghi `Part of #<số_issue>` (giữ thẻ **`In Progress`**).
+> - **Chặng 2 — Mốc 100% (Chốt dự án trước ngày 27/12/2026):** Hoàn thiện & gộp Pull Request Đợt 2 **trước 22h00 Thứ Bảy (26/12/2026)** — PR ghi `Closes #<số_issue>` để Merge vào `main`, chuyển thẻ Project sang **`Done (100%)`**.
+>
+> 👉 Xem chi tiết kế hoạch & checklist từng chặng tại: [**TIEN_DO_DU_AN.md**](./TIEN_DO_DU_AN.md)
 
 ---
 
-## 📊 Tóm tắt phân công & Tiến độ thành viên (Tổng = 100%)
+## 📅 Lộ trình 2 Cột mốc chính (13/12/2026 → 26/12/2026)
 
-| Mã TV | Thành viên | Vai trò chính | Tỷ lệ % | Trạng thái mốc 70% (15/12/2026) |
-| :---: | :--- | :--- | :---: | :--- |
-| **TV1** | **Hường** *(Nhóm trưởng)* | Phân tích nghiệp vụ (BR01–BR10), Điều phối, SQL UAT & Tổng hợp | **25%** | ✅ Hoàn thành (~80%) — 4 tài liệu `.docx`, `TV1_Huong_NghiepVu_Va_TongHop.sql` (8/8 BR PASS) |
-| **TV3** | **Huy** | Lập trình CSDL nâng cao (SP, Transaction/Locking, Trigger, Temporal, Index, Phân quyền) | **22%** | ✅ Hoàn thành (~85%) — 11 file `*_TV3_Huy.sql` (6 Trigger mới), `08_KiemThu` **111/111 PASS** |
-| **TV4** | **Hiếu** | Backend Spring Boot, Frontend Next.js & 8 Migrations mở rộng (`001..008`) | **20%** | ✅ Hoàn thành (~85%) — Backend (23 unit test PASS + gọi 6 View/SP), Frontend 20/20 trang PASS |
-| **TV2** | **Phương Linh** | Thiết kế CSDL (ERD 26 bảng chuẩn hóa, 3NF, DDL, Seed Data, Test Constraints) | **17%** | ✅ Hoàn thành (~85%) — ERD 26 bảng mới, DDL + Seed chuẩn, `03_test_constraints` **10/10 PASS** |
-| **TV5** | **Lan Hương** | SQL Báo cáo/Tra cứu (18 View, 4 Function, 9 SP kiểm soát BR02/BR03) | **16%** | ✅ Hoàn thành (~75%) — 4 file `*_TV5_LanHuong.sql` (bản chuẩn `VW_SanPhamBanChay`), test **0 lỗi** |
-
-- **Đã hoàn thành (~75%)**: Phân tích nghiệp vụ & BR; ERD chuẩn hóa 26 bảng; Schema DDL + Seed + 8 Migrations; 46 SP TV3 + 6 Trigger + Temporal + 15 Index + Phân quyền 5 Role; 18 View + 4 Function + 9 SP TV5; Master script `RUN_ALL_DATABASE.sql` (0 lỗi); Backend Spring Boot tích hợp 6 API gọi trực tiếp View/SP + Frontend Next.js 20 màn hình chạy thực tế.
-- **Đang hoàn thiện (~25% sau báo cáo 16/12)**: Báo cáo Word tổng hợp bản nộp cuối kỳ, Slide thuyết trình, script runner bước 2 cho kiểm thử đồng thời (`09`), bộ Test Case Excel & ảnh chụp kiểm thử giao diện.
+| Cột mốc | Khoảng thời gian | Hạn chót Merge vào `main` | Quy tắc Pull Request & GitHub Project | Nội dung bàn giao chính |
+| :---: | :--- | :--- | :--- | :--- |
+| **Chặng 1 (70%)** | 13/12 – 15/12/2026 | **22h00 Thứ Ba 15/12/2026** *(Báo cáo giữa kỳ: 16/12)* | PR Đợt 1 ghi `Part of #<số_issue>` → giữ **`In Progress`** | Tài liệu nghiệp vụ TV1; ERD 26 bảng + DDL/Seed TV2; 8 Migrations + Backend/Frontend TV4; SP/Temporal/Index/Phân quyền TV3; 18 View/4 Function/9 SP TV5 |
+| **Chặng 2 (100%)** | 17/12 – 26/12/2026 | **22h00 Thứ Bảy 26/12/2026** *(Trước ngày 27/12/2026)* | PR Đợt 2 ghi `Closes #<số_issue>` → chuyển **`Done (100%)`** | 6 Trigger, bộ test constraints/111 ca kiểm thử/đồng thời, đồng bộ 6 API View/SP, 5 file SQL cá nhân chốt hạ, `RUN_ALL_DATABASE.sql`, Báo cáo Word & Slide cuối kỳ |
 
 ---
 
-## 🗂️ Cấu trúc thư mục dự án
+## 📊 Tóm tắt phân công, Tỷ lệ % đóng góp & Hạn PR từng thành viên (Tổng = 100%)
+
+| Mã TV | Thành viên | Vai trò chính | Tỷ lệ % | Hạn PR Chặng 1 – 70% (`Part of #...`) | Hạn PR Chặng 2 – 100% (`Closes #...`) |
+| :---: | :--- | :--- | :---: | :--- | :--- |
+| **TV1** | **Hường** *(Nhóm trưởng)* | Phân tích nghiệp vụ (BR01–BR10), Điều phối, SQL UAT & Tổng hợp | **25%** | Đã khởi tạo `main` (12/12) & chốt duyệt **22h00 T3 15/12** | Duyệt PR & chốt kiểm thử toàn hệ thống **22h00 T7 26/12** |
+| **TV3** | **Huy** | Lập trình CSDL nâng cao (SP, Transaction/Locking, 6 Trigger, Temporal, Index, Phân quyền) | **22%** | **12h00 Trưa Thứ Ba 15/12/2026** | **12h00 Trưa Thứ Bảy 26/12/2026** |
+| **TV4** | **Hiếu** | Backend Spring Boot, Frontend Next.js & 8 Migrations mở rộng (`001..008`) | **20%** | **21h00 Thứ Hai 14/12/2026** | **20h00 Thứ Sáu 25/12/2026** |
+| **TV2** | **Phương Linh** | Thiết kế CSDL (ERD 26 bảng chuẩn hóa, 3NF, DDL, Seed Data, Test Constraints) | **17%** | **21h00 Chủ Nhật 13/12/2026** | **12h00 Thứ Sáu 25/12/2026** |
+| **TV5** | **Lan Hương** | SQL Báo cáo/Tra cứu (18 View, 4 Function, 9 SP kiểm soát BR02/BR03 & Test) | **16%** | **17h00 Chiều Thứ Ba 15/12/2026** | **17h00 Chiều Thứ Bảy 26/12/2026** |
+
+---
+
+## 🗂️ Cấu trúc thư mục chuẩn của dự án
 
 ```text
 QuanLyBanHangDaChiNhanh/
-├── README.md                              # Tổng quan dự án & bảng tiến độ nhóm
-├── TIEN_DO_DU_AN.md                       # Theo dõi chi tiết mốc 70% & danh sách hạng mục
+├── README.md                              # Tổng quan dự án & lộ trình 2 cột mốc (70% & 100%)
+├── TIEN_DO_DU_AN.md                       # Theo dõi chi tiết tiến độ 15/12 & 26/12/2026
+├── .gitignore                             # Chặn _raw_members/, node_modules/, .next/, target/, .DS_Store
 ├── docs/
 │   ├── BANG_PHAN_CONG_VA_DANH_GIA.md      # Bảng phân công & đánh giá tỷ lệ % đóng góp (100%)
-│   ├── BANG_PHAN_CONG_VA_DANH_GIA.html    # Bản HTML xem trực tiếp trên trình duyệt
-│   ├── erd/
-│   │   ├── ERD_26_Bang_ChuanHoa.png       # Sơ đồ ERD 26 bảng chuẩn hóa mới nhất
-│   │   ├── ERD_26_Bang_ChuanHoa.svg
-│   │   └── ERD_26_Bang_ChuanHoa.html      # ERD tương tác (zoom + từ điển 26 bảng)
-│   ├── TV1_Huong_NghiepVu/                # 4 tài liệu nghiệp vụ, BR & đặc tả (TV1)
-│   └── TV2_Linh_ThietKeCSDL/              # 4 tài liệu thiết kế 3NF & mô tả bảng (TV2)
+│   ├── TV1_Huong_NghiepVu/                # 4 tài liệu phân tích nghiệp vụ, BR & đặc tả (TV1)
+│   ├── TV2_Linh_ThietKeCSDL/              # 4 tài liệu thiết kế 3NF & mô tả bảng (TV2 - PR)
+│   └── erd/                               # Sơ đồ ERD chuẩn hóa 26 bảng (TV2 - PR)
 ├── database/
-│   ├── RUN_ALL_DATABASE.sql               # Script Master triển khai 1 lần toàn bộ CSDL (0 lỗi)
-│   ├── 01_schema/
-│   │   ├── 01_schema_ddl_TV2_Linh.sql     # DDL chuẩn 24 bảng 3NF (TV2)
-│   │   └── migrations_TV4_Hieu/           # 8 file migration mở rộng 001..008 (TV4)
-│   ├── 02_seed_data/
-│   │   └── 02_seed_data_TV2_Linh.sql      # Dữ liệu mẫu chuẩn (10 NV/TK, HD01..HD08)
-│   └── 03_programmability/                # Toàn bộ SP, Function, View, Trigger, Phân quyền & Test
-│       ├── TV1_Huong_NghiepVu_Va_TongHop.sql
-│       ├── 03_test_constraints_TV2_Linh.sql
-│       ├── 01..10_*_TV3_Huy.sql
-│       └── view/function/StoredProcedure/test_TV5_LanHuong.sql
+│   ├── RUN_ALL_DATABASE.sql               # Script Master triển khai 1 lần toàn bộ CSDL (TV1 chốt)
+│   ├── 01_schema/                         # DDL chuẩn 24 bảng (TV2) & 8 Migrations 001..008 (TV4)
+│   ├── 02_seed_data/                      # Dữ liệu mẫu chuẩn (TV2)
+│   └── 03_programmability/                # SP, Function, View, 6 Trigger, Phân quyền & Kiểm thử (TV1/TV2/TV3/TV5)
 └── src/
-    ├── backend/                           # Java Spring Boot 4.2 (REST API + SQL Server)
-    └── frontend/                          # Next.js 16 + React + TypeScript (20 màn hình)
+    ├── backend/                           # Java Spring Boot 4.2 (REST API + SQL Server — TV4)
+    └── frontend/                          # Next.js 16 + React + TypeScript (20 màn hình — TV4)
 ```
 
 ---
 
-## 🚀 Hướng dẫn triển khai nhanh
+## 🚀 Hướng dẫn triển khai nhanh (sau khi Merge đầy đủ vào `main`)
 
 ### 1. Triển khai CSDL SQL Server (1 lệnh duy nhất)
-Chạy từ thư mục `database/` bằng `sqlcmd` (hoặc SSMS bật chế độ SQLCMD Mode):
 ```bash
 cd database
 sqlcmd -S localhost,1433 -U sa -P "<MAT_KHAU_SA>" -C -I -b -i RUN_ALL_DATABASE.sql
