@@ -1,82 +1,60 @@
-# ĐỒ ÁN CƠ SỞ DỮ LIỆU — NHÓM 7: HỆ THỐNG QUẢN LÝ BÁN HÀNG & KHO ĐA CHI NHÁNH
+# Hệ thống Quản lý Bán hàng và Kho Đa Chi Nhánh (`QuanLyBanHangDaChiNhanh`)
 
-> **Lộ trình 2 cột mốc chính & Điểm kiểm tra giữa kỳ của Nhóm 7:**
-> - **Chặng 1 — Mốc 70% (Hoàn thiện khung cốt lõi):** Hoàn thành & gộp Pull Request Đợt 1 **trước 22h00 Thứ Ba (15/12/2026)** — PR ghi `Part of #<số_issue>` (giữ thẻ **`In Progress`**).
-> - **Điểm kiểm tra giữa kỳ (Mốc 85%):** Tăng tốc cuốn chiếu phần kiểm thử, Trigger & đồng bộ API trong tuần **16/12 – 22/12/2026** để đạt **85% tiến độ** phục vụ buổi kiểm tra giữa kỳ với Giảng viên vào **Thứ Tư (23/12/2026)**.
-> - **Chặng 2 — Mốc 100% (Chốt dự án trước ngày 27/12/2026):** Hoàn thiện & gộp Pull Request Đợt 2 **trước 22h00 Thứ Bảy (26/12/2026)** — PR ghi `Closes #<số_issue>` để Merge vào `main`, chuyển thẻ Project sang **`Done (100%)`**.
->
-> 👉 Xem chi tiết kế hoạch & checklist từng chặng tại: [**TIEN_DO_DU_AN.md**](./TIEN_DO_DU_AN.md)
+Đồ án môn Cơ sở dữ liệu — Nhóm 7.
 
----
+## 1. Thành viên nhóm (5 thành viên)
+Xem bảng phân công chi tiết tại [`TASKS.md`](TASKS.md).
 
-## 📅 Lộ trình 2 Cột mốc chính & Kiểm tra giữa kỳ (13/12/2026 → 26/12/2026)
+| STT | Họ và tên | Vai trò |
+| :-: | :--- | :--- |
+| 1 | Bùi Thị Thu Hường *(Nhóm trưởng)* | Kiến trúc hệ thống, Phân tích nghiệp vụ (UC/BR01–BR10), Script tổng hợp `RUN_ALL_DATABASE.sql`, Kiểm thử UAT & Báo cáo |
+| 2 | Ngô Văn Huy *(Nhóm phó)* | Lập trình CSDL nâng cao (Stored Procedures giao dịch, Đồng thời, 6 Trigger, Temporal Table, Index & Phân quyền 4 vai trò) |
+| 3 | Lê Phương Linh | Thiết kế CSDL (Mô hình ERD 26 bảng, chuẩn hóa 3NF, DDL, Seed Data & Kiểm thử ràng buộc toàn vẹn) |
+| 4 | Trần Trọng Hiếu | Phát triển ứng dụng Full-stack (Backend REST API Spring Boot, Frontend Next.js 20 màn hình & 8 Migrations `001..008`) |
+| 5 | Nguyễn Lan Hương | Lập trình truy vấn & báo cáo (18 View, 4 Function, 9 SP báo cáo & Kiểm thử đối chiếu dữ liệu) |
 
-| Cột mốc | Khoảng thời gian | Hạn chót Merge / Kiểm tra | Quy tắc Pull Request & GitHub Project | Nội dung bàn giao chính |
-| :---: | :--- | :--- | :--- | :--- |
-| **Chặng 1 (70%)** | 13/12 – 15/12/2026 | **22h00 Thứ Ba 15/12/2026** *(Chốt khung cốt lõi)* | PR Đợt 1 ghi `Part of #<số_issue>` → giữ **`In Progress`** | Tài liệu nghiệp vụ TV1; ERD 26 bảng + DDL/Seed TV2; 8 Migrations + Backend/Frontend TV4; SP/Temporal/Index/Phân quyền TV3; 18 View/4 Function/9 SP TV5 |
-| **Kiểm tra Giữa kỳ (85%)** | 16/12 – 22/12/2026 | **22h00 Thứ Ba 22/12/2026** *(Kiểm tra với GV: 23/12)* | Cập nhật cuốn chiếu trên nhánh Đợt 2 & rà soát tích hợp | Hoàn thiện kiểm thử ràng buộc (TV2), 6 Trigger & kiểm thử (TV3), đồng bộ 6 API View/SP (TV4), Test View/Function & đối chiếu báo cáo (TV5) |
-| **Chặng 2 (100%)** | 23/12 – 26/12/2026 | **22h00 Thứ Bảy 26/12/2026** *(Trước ngày 27/12/2026)* | PR Đợt 2 ghi `Closes #<số_issue>` → chuyển **`Done (100%)`** | Sửa theo góp ý GV sau 23/12; chốt 5 file SQL cá nhân, `RUN_ALL_DATABASE.sql`, Báo cáo Word & Slide cuối kỳ |
+## 2. Công nghệ & Phiên bản sử dụng
 
----
+| Thành phần | Công nghệ / Thư viện | Phiên bản | Vai trò |
+| :--- | :--- | :---: | :--- |
+| Hệ QTCSDL chính | Microsoft SQL Server | `2022` | Lưu trữ dữ liệu chuẩn 3NF (26 bảng), ràng buộc toàn vẹn, View, Function, SP, Trigger & Temporal Table |
+| Ngôn ngữ & Backend | Java + Spring Boot (`springdoc-openapi`, `mssql-jdbc`) | `Java 17` · `Spring Boot 4.2.0` (`springdoc 3.2.1`) | REST API, bảo mật Spring Security (BCrypt/CSRF), kiểm soát phân quyền và gọi trực tiếp View/Stored Procedure |
+| Migration & Khởi tạo | SQL Scripts (`RUN_ALL_DATABASE.sql` & `001..008`) | `SQLCMD` | Quản lý phiên bản DDL, dữ liệu mẫu và kịch bản triển khai đồng bộ 1 lần |
+| Frontend Web | Next.js + React + TypeScript | `Next.js 16.4.6` · `React 19.3.0` · `TypeScript 5` | Giao diện nghiệp vụ theo 4 vai trò (`VT01` Admin, `VT02` Quản lý CN, `VT03` NV Bán hàng, `VT04` NV Kho) |
+| UI & Styling | Tailwind CSS + Lucide Icons | `Tailwind CSS 4.3.3` · `lucide-react 1.89.0` | Giao diện responsive cho các phân hệ bán hàng POS, kho và báo cáo |
+| Hạ tầng & Triển khai | Docker / Docker Compose | `mcr.microsoft.com/mssql/server:2022-latest` | Khởi chạy container SQL Server `mssql:1433` phục vụ phát triển và kiểm thử đồng bộ |
 
-## 📊 Tóm tắt phân công, Tỷ lệ % đóng góp & Hạn PR từng thành viên (Tổng = 100%)
+## 3. Cách chạy nhanh hệ thống (≤ 5 lệnh)
+Yêu cầu: Đã cài Docker Desktop (container SQL Server `mssql` chạy ở cổng `1433`), JDK 17+, Node.js 20+ và `sqlcmd`. *(Nếu triển khai kèm `docker-compose.yml` trong môi trường riêng, có thể khởi chạy nhanh qua `docker compose up -d --build`)*.
 
-| Mã TV | Thành viên | Vai trò chính | Tỷ lệ % | Hạn PR Chặng 1 – 70% (`Part of #...`) | Hạn PR Chặng 2 – 100% (`Closes #...`) |
-| :---: | :--- | :--- | :---: | :--- | :--- |
-| **TV1** | **Hường** *(Nhóm trưởng)* | Phân tích nghiệp vụ (BR01–BR10), Điều phối, SQL UAT & Tổng hợp | **25%** | Đã khởi tạo `main` (12/12) & chốt duyệt **22h00 T3 15/12** | Rà soát **85%** (**22/12**); duyệt PR & chốt **100%** (**22h00 T7 26/12**) |
-| **TV3** | **Huy** | Lập trình CSDL nâng cao (SP, Transaction/Locking, 6 Trigger, Temporal, Index, Phân quyền) | **22%** | **12h00 Trưa Thứ Ba 15/12/2026** | **12h00 Trưa Thứ Bảy 26/12/2026** *(Xong Trigger/Test trước 22/12)* |
-| **TV4** | **Hiếu** | Backend Spring Boot, Frontend Next.js & 8 Migrations mở rộng (`001..008`) | **20%** | **21h00 Thứ Hai 14/12/2026** | **20h00 Thứ Sáu 25/12/2026** *(Xong đồng bộ API trước 22/12)* |
-| **TV2** | **Phương Linh** | Thiết kế CSDL (ERD 26 bảng chuẩn hóa, 3NF, DDL, Seed Data, Test Constraints) | **17%** | **21h00 Chủ Nhật 13/12/2026** | **12h00 Thứ Sáu 25/12/2026** *(Xong Test Constraints trước 22/12)* |
-| **TV5** | **Lan Hương** | SQL Báo cáo/Tra cứu (18 View, 4 Function, 9 SP kiểm soát BR02/BR03 & Test) | **16%** | **17h00 Chiều Thứ Ba 15/12/2026** | **17h00 Chiều Thứ Bảy 26/12/2026** *(Xong Test & đối chiếu trước 22/12)* |
-
----
-
-## 🗂️ Cấu trúc thư mục chuẩn của dự án
-
-```text
-QuanLyBanHangDaChiNhanh/
-├── README.md                              # Tổng quan dự án, lộ trình 2 cột mốc (70% & 100%) & mốc kiểm tra giữa kỳ 85% (23/12)
-├── TIEN_DO_DU_AN.md                       # Theo dõi chi tiết tiến độ 15/12, 22/12 & 26/12/2026
-├── .gitignore                             # Chặn _raw_members/, node_modules/, .next/, target/, .DS_Store
-├── docs/
-│   ├── BANG_PHAN_CONG_VA_DANH_GIA.md      # Bảng phân công & đánh giá tỷ lệ % đóng góp (100%)
-│   ├── TV1_Huong_NghiepVu/                # 4 tài liệu phân tích nghiệp vụ, BR & đặc tả (TV1)
-│   ├── TV2_Linh_ThietKeCSDL/              # 4 tài liệu thiết kế 3NF & mô tả bảng (TV2 - PR)
-│   └── erd/                               # Sơ đồ ERD chuẩn hóa 26 bảng (TV2 - PR)
-├── database/
-│   ├── RUN_ALL_DATABASE.sql               # Script Master triển khai 1 lần toàn bộ CSDL (TV1 chốt)
-│   ├── 01_schema/                         # DDL chuẩn 24 bảng (TV2) & 8 Migrations 001..008 (TV4)
-│   ├── 02_seed_data/                      # Dữ liệu mẫu chuẩn (TV2)
-│   └── 03_programmability/                # SP, Function, View, 6 Trigger, Phân quyền & Kiểm thử (TV1/TV2/TV3/TV5)
-└── src/
-    ├── backend/                           # Java Spring Boot 4.2 (REST API + SQL Server — TV4)
-    └── frontend/                          # Next.js 16 + React + TypeScript (20 màn hình — TV4)
-```
----
-
-## 🚀 Hướng dẫn triển khai nhanh (sau khi Merge đầy đủ vào `main`)
-
-### 1. Triển khai CSDL SQL Server (1 lệnh duy nhất)
 ```bash
-cd database
-sqlcmd -S localhost,1433 -U sa -P "<MAT_KHAU_SA>" -C -I -b -i RUN_ALL_DATABASE.sql
+# 1. Sao chép kho mã nguồn
+git clone https://github.com/hgf213/-DO-AN-CSDL-NHOM-7-Ban-hang-va-kho-da-chi-nhanh-.git
+cd -DO-AN-CSDL-NHOM-7-Ban-hang-va-kho-da-chi-nhanh-
+
+# 2. Khởi tạo toàn bộ CSDL SQL Server (26 bảng, Seed, 8 Migrations, SP, View, Function, 6 Trigger, Phân quyền)
+sqlcmd -S localhost,1433 -U sa -P "<MAT_KHAU_SA>" -C -I -b -i database/RUN_ALL_DATABASE.sql
+
+# 3. Khởi chạy Backend Spring Boot (cổng 8080)
+cd src/backend && DB_USERNAME=sa DB_PASSWORD="<MAT_KHAU_SA>" ./mvnw spring-boot:run
+
+# 4. Mở terminal mới, cài gói và khởi chạy Frontend Next.js (cổng 3000)
+cd src/frontend && npm ci && npm run dev
 ```
 
-### 2. Khởi chạy Backend (Spring Boot — cổng `8080`)
-```bash
-cd src/backend
-DB_USERNAME=sa DB_PASSWORD="<MAT_KHAU_SA>" ./mvnw spring-boot:run
-```
+Truy cập giao diện tại `http://localhost:3000/login` (Backend REST API tại `http://localhost:8080`). Tài khoản mẫu *(mật khẩu chung `hash_pass_123`)*: `admin_vana` (`VT01`), `ql_thib` (`VT02` – CN01), `bh_vanc` (`VT03` – CN01), `kho_vane` (`VT04` – Tổng kho `K00`).
 
-### 3. Khởi chạy Frontend (Next.js — cổng `3000`)
-```bash
-cd src/frontend
-npm ci
-npm run dev
-```
+## 4. Kiến trúc mục tiêu & Trọng tâm kỹ thuật của đề tài
+- **Cơ sở dữ liệu SQL Server chuẩn ≥ 3NF (26 bảng):** Thiết kế đầy đủ ràng buộc toàn vẹn (`PK`, `FK`, `UNIQUE`, `CHECK`, `NOT NULL`, `DEFAULT`, Filtered Unique Index `UX_ChiMotTongKho`), tách riêng Tổng kho độc lập (`MaChiNhanh IS NULL`) và Kho chi nhánh, quản lý tồn kho đa trạng thái `(MaKho, MaSP, TrangThaiHang)` (`Hàng bán được` / `Hàng hỏng` / `Chờ kiểm tra` / `Hàng hết hạn`) và lưu vết lịch sử thay đổi giá (`LICH_SU_GIA_BAN`).
+- **Xử lý giao dịch & Kiểm soát đồng thời (Concurrency Control):** Các Stored Procedure nghiệp vụ cốt lõi (bán hàng, nhập kho, điều chuyển kho, đổi trả, kiểm kê, hủy hàng) bọc trong `BEGIN TRAN ... COMMIT/ROLLBACK` (hỗ trợ `SAVE TRANSACTION`), sử dụng khóa dòng `WITH (UPDLOCK, HOLDLOCK)` và thứ tự khóa theo `MaSP` chống bán âm kho, chống deadlock và chống xác nhận lặp chứng từ.
+- **Tự động hóa, Lịch sử biến động & Phân quyền mức CSDL:** Hệ thống 6 Trigger (`10_Trigger_NghiepVu_TV3_Huy.sql`) tự động đồng bộ tổng tiền, trạng thái kho, cập nhật mốc tồn kho và bảo vệ nhật ký biến động bất biến; 4 Temporal Table (`SAN_PHAM`, `TON_KHO`, `NHAN_VIEN`, `KHUYEN_MAI` → `*_LichSu`) lưu vết lịch sử dữ liệu; 15 Index tối ưu truy vấn và phân quyền Ownership Chaining chặt chẽ theo 4 vai trò (`VT01` Admin, `VT02` Quản lý CN, `VT03` NV Bán hàng, `VT04` NV Kho).
+- **Truy vấn thống kê & Tích hợp ứng dụng Web:** Hệ thống 18 View, 4 User-Defined Functions và 9 Stored Procedure báo cáo đa chi nhánh kiểm soát phạm vi `BR02/BR03`, kết nối trực tiếp với tầng REST API Spring Boot (`ThongKeController`) và giao diện Next.js.
 
-### 4. Tài khoản đăng nhập mẫu (Mật khẩu chung: `hash_pass_123`)
-- **Admin (`VT01`)**: `admin_vana`
-- **Quản lý chi nhánh (`VT02`)**: `ql_thib` (CN01), `ql_vanh` (CN02), `ql_tdh` (CN03)
-- **Nhân viên bán hàng (`VT03`)**: `bh_vanc` (CN01), `bh_thik` (CN02)
-- **Nhân viên kho (`VT04`)**: `kho_vane` (Tổng kho K00), `kho_vand` (K01), `kho_dinhq` (K02), `kho_tdh` (K03)
+## 5. Trạng thái hiện tại & Lộ trình bàn giao qua Pull Request
+**Đã hoàn thành ở Mốc 1 — Khởi động & Phân tích nghiệp vụ (13/12/2026)**
+- `README.md`, `TASKS.md`, `TIEN_DO_DU_AN.md`, `.gitignore` và tài liệu nghiệp vụ tại `docs/TV1_Huong_NghiepVu/` (4 tác nhân, 27 Use Case, 9 quy trình nghiệp vụ và 10 quy tắc nghiệp vụ `BR01–BR10`).
+
+**Lộ trình bàn giao qua nhánh riêng & Pull Request ở các mốc tiếp theo**
+- **Chặng 1 — Mốc 70% (Trước 22h00 Thứ Ba, 15/12/2026):** Hoàn thiện & gộp PR Đợt 1 (`Part of #<số_issue>`) gồm `docs/erd/`, `docs/TV2_Linh_ThietKeCSDL/`, `database/01_schema/` (DDL + 8 Migrations), `database/02_seed_data/`, các SP/Temporal/Index/Phân quyền của Ngô Văn Huy (TV3), View/Function/SP của Nguyễn Lan Hương (TV5) và khung Backend/Frontend của Trần Trọng Hiếu (TV4).
+- **Mốc Kiểm tra Giữa kỳ — 85% (16/12 – 23/12/2026):** Đẩy cuốn chiếu kiểm thử ràng buộc, 6 Trigger & kiểm thử đồng thời (`111/111 PASS`), đồng bộ 6 API View/SP và đối chiếu báo cáo Web trước `22h00 Thứ Ba, 22/12/2026` để báo cáo tiến độ với Giảng viên vào `Thứ Tư, 23/12/2026`.
+- **Chặng 2 — Mốc 100% (24/12 – 26/12/2026):** Chỉnh sửa theo góp ý Giảng viên, hoàn thiện Báo cáo tổng kết và gộp PR Đợt 2 (`Closes #<số_issue>`) trước `22h00 Thứ Bảy, 26/12/2026` để chốt toàn bộ dự án trước ngày `27/12/2026`.
