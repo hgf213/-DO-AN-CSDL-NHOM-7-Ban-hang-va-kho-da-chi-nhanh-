@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sơ đồ ERD Chuẩn Hóa — 26 Bảng (QuanLyBanHangDaChiNhanh)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:#ffffff; color:#111827; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.55; }
+  header { padding:18px 24px; border-bottom:1px solid #e2e8f0; background:#f8fafc; position:sticky; top:0; z-index:20; }
+  header h1 { margin:0 0 6px; font-size:20px; color:#0f172a; }
+  header p { margin:0; font-size:13px; color:#475569; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; align-items:center; }
+  .toolbar button, .toolbar input { padding:6px 12px; border:1px solid #cbd5e1; border-radius:6px; background:#ffffff; color:#0f172a; font-size:13px; cursor:pointer; }
+  .toolbar button:hover { background:#eff6ff; border-color:#3b82f6; color:#1d4ed8; }
+  .toolbar input { cursor:text; min-width:220px; }
+  .legend { display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; font-size:12px; color:#334155; }
+  .b { display:inline-block; padding:1px 6px; border-radius:4px; font-size:11px; font-weight:700; vertical-align:middle; }
+  .b.pk { background:#fef3c7; color:#b45309; border:1px solid #f59e0b; }
+  .b.fk { background:#dbeafe; color:#1d4ed8; border:1px solid #93c5fd; }
+  .b.new { background:#dcfce7; color:#166534; border:1px solid #86efac; }
+  .b.temp { background:#f3e8ff; color:#6b21a8; border:1px solid #d8b4fe; }
+  .canvas-wrap { overflow:auto; border-bottom:2px solid #e2e8f0; background:#ffffff; padding:12px; max-height:76vh; }
+  #svg-stage { transform-origin:0 0; transition:transform .15s ease; display:inline-block; }
+  .fk-edge.active { stroke:#2563eb !important; stroke-width:2.8 !important; marker-end:url(#arrow-fk-active) !important; }
+  .fk-edge.dim { opacity:.15; }
+  .erd-card.dim { opacity:.28; }
+  main { max-width:1280px; margin:24px auto; padding:0 20px 48px; }
+  h2 { font-size:18px; color:#0f172a; border-bottom:2px solid #1d4ed8; padding-bottom:6px; margin-top:28px; }
+  .dict-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(370px, 1fr)); gap:16px; margin-top:16px; }
+  .dict-card { border:1px solid #cbd5e1; border-radius:8px; overflow:hidden; background:#ffffff; }
+  .dict-head { padding:10px 12px; font-size:14px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between; border-bottom:1px solid #e2e8f0; }
+  .dict-head .cnt { font-size:12px; color:#475569; margin-left:auto; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th, td { border-bottom:1px solid #e2e8f0; padding:5px 10px; text-align:left; }
+  th { background:#f8fafc; color:#334155; font-weight:600; }
+  code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; color:#0f172a; }
+</style>
+</head>
+<body>
+<header>
+  <h1>SƠ ĐỒ ERD CHUẨN HÓA — 26 BẢNG (QuanLyBanHangDaChiNhanh)</h1>
+  <p>Bấm vào bất kỳ bảng nào trên sơ đồ để làm nổi bật toàn bộ quan hệ Khóa ngoại (FK). Dữ liệu trích xuất trực tiếp từ SQL Server đã chuẩn hóa (24 bảng TV2 + 2 bảng &amp; cột mở rộng TV4 + 4 bảng Temporal TV3).</p>
+  <div class="toolbar">
+    <button onclick="setZoom(zoom + 0.15)">🔍 Phóng to (+)</button>
+    <button onclick="setZoom(Math.max(0.35, zoom - 0.15))">🔎 Thu nhỏ (−)</button>
+    <button onclick="setZoom(0.62)">📐 Vừa màn hình</button>
+    <button onclick="setZoom(1)">100%</button>
+    <button onclick="clearHighlight()">↺ Bỏ chọn bảng</button>
+    <input id="searchBox" type="text" placeholder="Tìm nhanh tên bảng (VD: HOA_DON, KHO)..." oninput="filterDict(this.value)"/>
+  </div>
+  <div class="legend">
+    <span><span class="b pk">PK</span> Khóa chính</span>
+    <span><span class="b fk">FK</span> Khóa ngoại (65 quan hệ)</span>
+    <span><span class="b new">MỚI / *</span> Bảng &amp; cột bổ sung sau chuẩn hóa (Migrations 001..008)</span>
+    <span><span class="b temp">TEMPORAL</span> Bảng bật System-Versioned History (SAN_PHAM, TON_KHO, NHAN_VIEN, KHUYEN_MAI)</span>
+  </div>
+</header>
+<div class="canvas-wrap">
+  <div id="svg-stage"><svg id="erd-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2252 1352" width="2252" height="1352" style="background:#ffffff;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;">
+<defs>
+  <marker id="arrow-fk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+  </marker>
+  <marker id="arrow-fk-active" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+  </marker>
+  <filter id="card-shadow" x="-3%" y="-3%" width="106%" height="108%">
+    <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.08"/>
+  </filter>
+</defs>
+<text x="36" y="34" font-size="22" font-weight="700" fill="#0f172a">SƠ ĐỒ ERD CHUẨN HÓA — 26 BẢNG (QuanLyBanHangDaChiNhanh)</text>
+<text x="36" y="56" font-size="13" fill="#475569">Gồm 24 bảng chuẩn 3NF (TV2) + 2 bảng mở rộng &amp; cột workflow (TV4 Migrations 001..008) + 4 bảng Temporal (TV3) · 65 Khóa ngoại (FK)</text>
+<rect x="36" y="42" width="310" height="24" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/>
+<text x="191.0" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">Tổ chức &amp; Nhân sự</text>
+<rect x="410" y="42" width="310" height="24" rx="6" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1"/>
+<text x="565.0" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">Sản phẩm, Giá &amp; Khuyến mãi</text>
+<rect x="784" y="42" width="310" height="24" rx="6" fill="#fffbeb" stroke="#fcd34d" stroke-width="1"/>
+<text x="939.0" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">Nhập hàng &amp; Nhà cung cấp</text>
+<rect x="1158" y="42" width="310" height="24" rx="6" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1"/>
+<text x="1313.0" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#7c3aed">Bán hàng, Khách hàng &amp; Đổi trả</text>
+<rect x="1532" y="42" width="310" height="24" rx="6" fill="#fff1f2" stroke="#fda4af" stroke-width="1"/>
+<text x="1687.0" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#be123c">Chuyển kho &amp; Hủy hàng</text>
+<rect x="1906" y="42" width="310" height="24" rx="6" fill="#f0fdfa" stroke="#5eead4" stroke-width="1"/>
+<text x="2061.0" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">Kiểm kê &amp; Tồn kho</text>
+<g id="fk-lines">
+<path class="fk-edge" data-src="CHI_TIET_KHUYEN_MAI" data-dst="KHUYEN_MAI" d="M 720 689.0 C 746 689.0, 746 515.0, 720 515.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="CHI_TIET_KHUYEN_MAI" data-dst="SAN_PHAM" d="M 720 689.0 C 746 689.0, 746 207.0, 720 207.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="CHI_TIET_KIEM_KE" data-dst="PHIEU_KIEM_KE" d="M 2216 875.0 C 2242 875.0, 2242 561.0, 2216 561.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="CHI_TIET_KIEM_KE" data-dst="SAN_PHAM" d="M 1906 875.0 C 1313.0 875.0, 1313.0 207.0, 720 207.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="CHI_TIET_PHIEU_CHUYEN" data-dst="PHIEU_CHUYEN" d="M 1842 567.0 C 1868 567.0, 1868 93.0, 1842 93.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="CHI_TIET_PHIEU_CHUYEN" data-dst="SAN_PHAM" d="M 1532 567.0 C 1126.0 567.0, 1126.0 207.0, 720 207.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="CHI_TIET_PHIEU_NHAP" data-dst="PHIEU_NHAP" d="M 1094 641.0 C 1120 641.0, 1120 267.0, 1094 267.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="CHI_TIET_PHIEU_NHAP" data-dst="SAN_PHAM" d="M 784 641.0 C 752.0 641.0, 752.0 207.0, 720 207.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="CHI_TIET_PHIEU_TRA_HANG" data-dst="PHIEU_TRA_HANG" d="M 1468 1089.0 C 1494 1089.0, 1494 755.0, 1468 755.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="CHI_TIET_PHIEU_TRA_HANG" data-dst="SAN_PHAM" d="M 1158 1089.0 C 939.0 1089.0, 939.0 207.0, 720 207.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="CT_HOA_DON" data-dst="HOA_DON" d="M 1468 521.0 C 1494 521.0, 1494 267.0, 1468 267.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="CT_HOA_DON" data-dst="KHUYEN_MAI" d="M 1158 521.0 C 939.0 521.0, 939.0 515.0, 720 515.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="CT_HOA_DON" data-dst="SAN_PHAM" d="M 1158 521.0 C 939.0 521.0, 939.0 207.0, 720 207.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="HANG_HUY" data-dst="NHAN_VIEN" d="M 1532 955.0 C 939.0 955.0, 939.0 555.0, 346 555.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="HANG_HUY" data-dst="KHO" d="M 1532 955.0 C 939.0 955.0, 939.0 361.0, 346 361.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="HANG_HUY" data-dst="SAN_PHAM" d="M 1532 955.0 C 1126.0 955.0, 1126.0 207.0, 720 207.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="HOA_DON" data-dst="KHACH_HANG" d="M 1468 267.0 C 1494 267.0, 1494 93.0, 1468 93.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="HOA_DON" data-dst="CHI_NHANH" d="M 1158 267.0 C 752.0 267.0, 752.0 93.0, 346 93.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="HOA_DON" data-dst="NHAN_VIEN" d="M 1158 267.0 C 752.0 267.0, 752.0 555.0, 346 555.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="KHO" data-dst="CHI_NHANH" d="M 346 361.0 C 372 361.0, 372 93.0, 346 93.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="LICH_SU_BIEN_DONG_TON_KHO" data-dst="KHO" d="M 1906 267.0 C 1126.0 267.0, 1126.0 361.0, 346 361.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="LICH_SU_BIEN_DONG_TON_KHO" data-dst="NHAN_VIEN" d="M 1906 267.0 C 1126.0 267.0, 1126.0 555.0, 346 555.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="LICH_SU_BIEN_DONG_TON_KHO" data-dst="SAN_PHAM" d="M 1906 267.0 C 1313.0 267.0, 1313.0 207.0, 720 207.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="LICH_SU_GIA_BAN" data-dst="SAN_PHAM" d="M 720 361.0 C 746 361.0, 746 207.0, 720 207.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="LICH_SU_TRANG_THAI_PHIEU_CHUYEN" data-dst="NHAN_VIEN" d="M 1532 761.0 C 939.0 761.0, 939.0 555.0, 346 555.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="LICH_SU_TRANG_THAI_PHIEU_CHUYEN" data-dst="PHIEU_CHUYEN" d="M 1842 761.0 C 1868 761.0, 1868 93.0, 1842 93.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="NHAN_VIEN" data-dst="CHI_NHANH" d="M 346 555.0 C 372 555.0, 372 93.0, 346 93.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="NHAN_VIEN" data-dst="KHO" d="M 346 555.0 C 372 555.0, 372 361.0, 346 361.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="NHAN_VIEN" data-dst="VAI_TRO" d="M 346 555.0 C 372 555.0, 372 247.0, 346 247.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="PHIEU_CHUYEN" data-dst="KHO" d="M 1532 93.0 C 939.0 93.0, 939.0 361.0, 346 361.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="PHIEU_CHUYEN" data-dst="NHAN_VIEN" d="M 1532 93.0 C 939.0 93.0, 939.0 555.0, 346 555.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="PHIEU_KIEM_KE" data-dst="KHO" d="M 1906 561.0 C 1126.0 561.0, 1126.0 361.0, 346 361.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="PHIEU_KIEM_KE" data-dst="NHAN_VIEN" d="M 1906 561.0 C 1126.0 561.0, 1126.0 555.0, 346 555.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="PHIEU_NHAP" data-dst="NHAN_VIEN" d="M 784 267.0 C 565.0 267.0, 565.0 555.0, 346 555.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="PHIEU_NHAP" data-dst="KHO" d="M 784 267.0 C 565.0 267.0, 565.0 361.0, 346 361.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="PHIEU_NHAP" data-dst="NHA_CUNG_CAP" d="M 1094 267.0 C 1120 267.0, 1120 93.0, 1094 93.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="PHIEU_TRA_HANG" data-dst="CHI_NHANH" d="M 1158 755.0 C 752.0 755.0, 752.0 93.0, 346 93.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="PHIEU_TRA_HANG" data-dst="HOA_DON" d="M 1468 755.0 C 1494 755.0, 1494 267.0, 1468 267.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="PHIEU_TRA_HANG" data-dst="NHAN_VIEN" d="M 1158 755.0 C 752.0 755.0, 752.0 555.0, 346 555.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="SAN_PHAM" data-dst="DANH_MUC" d="M 720 207.0 C 746 207.0, 746 93.0, 720 93.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="TAI_KHOAN" data-dst="NHAN_VIEN" d="M 346 729.0 C 372 729.0, 372 555.0, 346 555.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="TON_KHO" data-dst="KHO" d="M 1906 93.0 C 1126.0 93.0, 1126.0 361.0, 346 361.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+<path class="fk-edge" data-src="TON_KHO" data-dst="SAN_PHAM" d="M 1906 93.0 C 1313.0 93.0, 1313.0 207.0, 720 207.0" fill="none" stroke="#cbd5e1" stroke-width="1.35" marker-end="url(#arrow-fk)"/>
+</g>
+<g id="table-cards">
+<g class="erd-card" data-table="CHI_NHANH" data-group="Tổ chức &amp; Nhân sự" style="cursor:pointer;">
+<rect x="36" y="76" width="310" height="128" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" filter="url(#card-shadow)"/>
+<path d="M 36 84 Q 36 76 44 76 L 338 76 Q 346 76 346 84 L 346 110 L 36 110 Z" fill="#1d4ed8"/>
+<text x="46" y="98" font-size="12.5" font-weight="700" fill="#ffffff">CHI_NHANH</text>
+<rect x="46" y="116" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="57" y="126" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<text x="72" y="126" font-size="11" font-weight="700" fill="#0f172a">MaChiNhanh</text>
+<text x="338" y="126" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="37" y="133" width="308" height="20" fill="#f8fafc"/>
+<text x="46" y="146" font-size="11" font-weight="400" fill="#334155">TenChiNhanh</text>
+<text x="338" y="146" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(200)</text>
+<text x="46" y="166" font-size="11" font-weight="400" fill="#334155">DiaChi</text>
+<text x="338" y="166" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(500)</text>
+<rect x="37" y="173" width="308" height="20" fill="#f8fafc"/>
+<text x="46" y="186" font-size="11" font-weight="400" fill="#334155">TrangThai</text>
+<text x="338" y="186" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(50)</text>
+</g>
+<g class="erd-card" data-table="VAI_TRO" data-group="Tổ chức &amp; Nhân sự" style="cursor:pointer;">
+<rect x="36" y="230" width="310" height="88" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" filter="url(#card-shadow)"/>
+<path d="M 36 238 Q 36 230 44 230 L 338 230 Q 346 230 346 238 L 346 264 L 36 264 Z" fill="#1d4ed8"/>
+<text x="46" y="252" font-size="12.5" font-weight="700" fill="#ffffff">VAI_TRO</text>
+<rect x="46" y="270" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="57" y="280" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<text x="72" y="280" font-size="11" font-weight="700" fill="#0f172a">MaVaiTro</text>
+<text x="338" y="280" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="37" y="287" width="308" height="20" fill="#f8fafc"/>
+<text x="46" y="300" font-size="11" font-weight="400" fill="#334155">TenVaiTro</text>
+<text x="338" y="300" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(100)</text>
+</g>
+<g class="erd-card" data-table="KHO" data-group="Tổ chức &amp; Nhân sự" style="cursor:pointer;">
+<rect x="36" y="344" width="310" height="168" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" filter="url(#card-shadow)"/>
+<path d="M 36 352 Q 36 344 44 344 L 338 344 Q 346 344 346 352 L 346 378 L 36 378 Z" fill="#1d4ed8"/>
+<text x="46" y="366" font-size="12.5" font-weight="700" fill="#ffffff">KHO</text>
+<rect x="46" y="384" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="57" y="394" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<text x="72" y="394" font-size="11" font-weight="700" fill="#0f172a">MaKho</text>
+<text x="338" y="394" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="37" y="401" width="308" height="20" fill="#f8fafc"/>
+<text x="46" y="414" font-size="11" font-weight="400" fill="#334155">TenKho</text>
+<text x="338" y="414" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(200)</text>
+<text x="46" y="434" font-size="11" font-weight="400" fill="#334155">LoaiKho</text>
+<text x="338" y="434" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(50)</text>
+<rect x="37" y="441" width="308" height="20" fill="#f8fafc"/>
+<rect x="46" y="444" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="57" y="454" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="72" y="454" font-size="11" font-weight="400" fill="#334155">MaChiNhanh</text>
+<text x="338" y="454" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<text x="46" y="474" font-size="11" font-weight="400" fill="#334155">DiaChiKho</text>
+<text x="338" y="474" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(500)</text>
+<rect x="37" y="481" width="308" height="20" fill="#f8fafc"/>
+<text x="46" y="494" font-size="11" font-weight="400" fill="#334155">TrangThai</text>
+<text x="338" y="494" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(50)</text>
+</g>
+<g class="erd-card" data-table="NHAN_VIEN" data-group="Tổ chức &amp; Nhân sự" style="cursor:pointer;">
+<rect x="36" y="538" width="310" height="148" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" filter="url(#card-shadow)"/>
+<path d="M 36 546 Q 36 538 44 538 L 338 538 Q 346 538 346 546 L 346 572 L 36 572 Z" fill="#1d4ed8"/>
+<text x="46" y="560" font-size="12.5" font-weight="700" fill="#ffffff">NHAN_VIEN</text>
+<rect x="274" y="546" width="64" height="17" rx="4" fill="#e9d5ff"/>
+<text x="306" y="558" text-anchor="middle" font-size="9" font-weight="700" fill="#581c87">TEMPORAL</text>
+<rect x="46" y="578" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="57" y="588" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<text x="72" y="588" font-size="11" font-weight="700" fill="#0f172a">MaNV</text>
+<text x="338" y="588" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="37" y="595" width="308" height="20" fill="#f8fafc"/>
+<text x="46" y="608" font-size="11" font-weight="400" fill="#334155">HoTen</text>
+<text x="338" y="608" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(100)</text>
+<rect x="46" y="618" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="57" y="628" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="72" y="628" font-size="11" font-weight="400" fill="#334155">MaVaiTro</text>
+<text x="338" y="628" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="37" y="635" width="308" height="20" fill="#f8fafc"/>
+<rect x="46" y="638" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="57" y="648" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="72" y="648" font-size="11" font-weight="400" fill="#334155">MaChiNhanh</text>
+<text x="338" y="648" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="46" y="658" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="57" y="668" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="72" y="668" font-size="11" font-weight="400" fill="#334155">MaKho</text>
+<text x="338" y="668" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+</g>
+<g class="erd-card" data-table="TAI_KHOAN" data-group="Tổ chức &amp; Nhân sự" style="cursor:pointer;">
+<rect x="36" y="712" width="310" height="188" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" filter="url(#card-shadow)"/>
+<path d="M 36 720 Q 36 712 44 712 L 338 712 Q 346 712 346 720 L 346 746 L 36 746 Z" fill="#1d4ed8"/>
+<text x="46" y="734" font-size="12.5" font-weight="700" fill="#ffffff">TAI_KHOAN</text>
+<rect x="46" y="752" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="57" y="762" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<text x="72" y="762" font-size="11" font-weight="700" fill="#0f172a">TenDangNhap</text>
+<text x="338" y="762" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(50)</text>
+<rect x="37" y="769" width="308" height="20" fill="#f8fafc"/>
+<text x="46" y="782" font-size="11" font-weight="400" fill="#334155">MatKhau</text>
+<text x="338" y="782" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(255)</text>
+<rect x="46" y="792" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="57" y="802" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="72" y="802" font-size="11" font-weight="400" fill="#334155">MaNV</text>
+<text x="338" y="802" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="37" y="809" width="308" height="20" fill="#f8fafc"/>
+<text x="46" y="822" font-size="11" font-weight="400" fill="#334155">TrangThaiHoatDong</text>
+<text x="338" y="822" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(50)</text>
+<text x="46" y="842" font-size="11" font-weight="400" fill="#334155">SoLanDangNhapSai</text>
+<text x="338" y="842" text-anchor="end" font-size="9.5" fill="#64748b">INT</text>
+<rect x="37" y="849" width="308" height="20" fill="#f8fafc"/>
+<text x="46" y="862" font-size="11" font-weight="400" fill="#334155">SoLanSaiSauMoKhoa</text>
+<text x="338" y="862" text-anchor="end" font-size="9.5" fill="#64748b">INT</text>
+<text x="46" y="882" font-size="11" font-weight="400" fill="#334155">ThoiDiemKhoa</text>
+<text x="338" y="882" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+</g>
+<g class="erd-card" data-table="DANH_MUC" data-group="Sản phẩm, Giá &amp; Khuyến mãi" style="cursor:pointer;">
+<rect x="410" y="76" width="310" height="88" rx="8" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.5" filter="url(#card-shadow)"/>
+<path d="M 410 84 Q 410 76 418 76 L 712 76 Q 720 76 720 84 L 720 110 L 410 110 Z" fill="#047857"/>
+<text x="420" y="98" font-size="12.5" font-weight="700" fill="#ffffff">DANH_MUC</text>
+<rect x="420" y="116" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="431" y="126" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<text x="446" y="126" font-size="11" font-weight="700" fill="#0f172a">MaDanhMuc</text>
+<text x="712" y="126" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="411" y="133" width="308" height="20" fill="#f8fafc"/>
+<text x="420" y="146" font-size="11" font-weight="400" fill="#334155">TenDanhMuc</text>
+<text x="712" y="146" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(200)</text>
+</g>
+<g class="erd-card" data-table="SAN_PHAM" data-group="Sản phẩm, Giá &amp; Khuyến mãi" style="cursor:pointer;">
+<rect x="410" y="190" width="310" height="128" rx="8" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.5" filter="url(#card-shadow)"/>
+<path d="M 410 198 Q 410 190 418 190 L 712 190 Q 720 190 720 198 L 720 224 L 410 224 Z" fill="#047857"/>
+<text x="420" y="212" font-size="12.5" font-weight="700" fill="#ffffff">SAN_PHAM</text>
+<rect x="648" y="198" width="64" height="17" rx="4" fill="#e9d5ff"/>
+<text x="680" y="210" text-anchor="middle" font-size="9" font-weight="700" fill="#581c87">TEMPORAL</text>
+<rect x="420" y="230" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="431" y="240" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<text x="446" y="240" font-size="11" font-weight="700" fill="#0f172a">MaSP</text>
+<text x="712" y="240" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="411" y="247" width="308" height="20" fill="#f8fafc"/>
+<text x="420" y="260" font-size="11" font-weight="400" fill="#334155">TenSP</text>
+<text x="712" y="260" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(255)</text>
+<rect x="420" y="270" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="431" y="280" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="446" y="280" font-size="11" font-weight="400" fill="#334155">MaDanhMuc</text>
+<text x="712" y="280" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="411" y="287" width="308" height="20" fill="#f8fafc"/>
+<text x="420" y="300" font-size="11" font-weight="400" fill="#334155">DonViTinh</text>
+<text x="712" y="300" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(50)</text>
+</g>
+<g class="erd-card" data-table="LICH_SU_GIA_BAN" data-group="Sản phẩm, Giá &amp; Khuyến mãi" style="cursor:pointer;">
+<rect x="410" y="344" width="310" height="128" rx="8" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.5" filter="url(#card-shadow)"/>
+<path d="M 410 352 Q 410 344 418 344 L 712 344 Q 720 344 720 352 L 720 378 L 410 378 Z" fill="#047857"/>
+<text x="420" y="366" font-size="12.5" font-weight="700" fill="#ffffff">LICH_SU_GIA_BAN</text>
+<rect x="420" y="384" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="431" y="394" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<rect x="446" y="384" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="457" y="394" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="472" y="394" font-size="11" font-weight="700" fill="#0f172a">MaSP</text>
+<text x="712" y="394" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="411" y="401" width="308" height="20" fill="#f8fafc"/>
+<rect x="420" y="404" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="431" y="414" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<text x="446" y="414" font-size="11" font-weight="700" fill="#0f172a">NgayBatDauApDung</text>
+<text x="712" y="414" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+<text x="420" y="434" font-size="11" font-weight="400" fill="#334155">GiaCu</text>
+<text x="712" y="434" text-anchor="end" font-size="9.5" fill="#64748b">DECIMAL(18,2)</text>
+<rect x="411" y="441" width="308" height="20" fill="#f8fafc"/>
+<text x="420" y="454" font-size="11" font-weight="400" fill="#334155">GiaMoi</text>
+<text x="712" y="454" text-anchor="end" font-size="9.5" fill="#64748b">DECIMAL(18,2)</text>
+</g>
+<g class="erd-card" data-table="KHUYEN_MAI" data-group="Sản phẩm, Giá &amp; Khuyến mãi" style="cursor:pointer;">
+<rect x="410" y="498" width="310" height="148" rx="8" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.5" filter="url(#card-shadow)"/>
+<path d="M 410 506 Q 410 498 418 498 L 712 498 Q 720 498 720 506 L 720 532 L 410 532 Z" fill="#047857"/>
+<text x="420" y="520" font-size="12.5" font-weight="700" fill="#ffffff">KHUYEN_MAI</text>
+<rect x="648" y="506" width="64" height="17" rx="4" fill="#e9d5ff"/>
+<text x="680" y="518" text-anchor="middle" font-size="9" font-weight="700" fill="#581c87">TEMPORAL</text>
+<rect x="420" y="538" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="431" y="548" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<text x="446" y="548" font-size="11" font-weight="700" fill="#0f172a">MaKM</text>
+<text x="712" y="548" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="411" y="555" width="308" height="20" fill="#f8fafc"/>
+<text x="420" y="568" font-size="11" font-weight="400" fill="#334155">TenKM</text>
+<text x="712" y="568" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(255)</text>
+<text x="420" y="588" font-size="11" font-weight="400" fill="#334155">NgayBatDau</text>
+<text x="712" y="588" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+<rect x="411" y="595" width="308" height="20" fill="#f8fafc"/>
+<text x="420" y="608" font-size="11" font-weight="400" fill="#334155">NgayKetThuc</text>
+<text x="712" y="608" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+<text x="420" y="628" font-size="11" font-weight="400" fill="#334155">HinhThucGiamGia</text>
+<text x="712" y="628" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(50)</text>
+</g>
+<g class="erd-card" data-table="CHI_TIET_KHUYEN_MAI" data-group="Sản phẩm, Giá &amp; Khuyến mãi" style="cursor:pointer;">
+<rect x="410" y="672" width="310" height="108" rx="8" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.5" filter="url(#card-shadow)"/>
+<path d="M 410 680 Q 410 672 418 672 L 712 672 Q 720 672 720 680 L 720 706 L 410 706 Z" fill="#047857"/>
+<text x="420" y="694" font-size="12.5" font-weight="700" fill="#ffffff">CHI_TIET_KHUYEN_MAI</text>
+<rect x="420" y="712" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="431" y="722" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<rect x="446" y="712" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="457" y="722" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="472" y="722" font-size="11" font-weight="700" fill="#0f172a">MaKM</text>
+<text x="712" y="722" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="411" y="729" width="308" height="20" fill="#f8fafc"/>
+<rect x="420" y="732" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="431" y="742" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<rect x="446" y="732" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="457" y="742" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="472" y="742" font-size="11" font-weight="700" fill="#0f172a">MaSP</text>
+<text x="712" y="742" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<text x="420" y="762" font-size="11" font-weight="400" fill="#334155">MucGiam</text>
+<text x="712" y="762" text-anchor="end" font-size="9.5" fill="#64748b">DECIMAL(18,2)</text>
+</g>
+<g class="erd-card" data-table="NHA_CUNG_CAP" data-group="Nhập hàng &amp; Nhà cung cấp" style="cursor:pointer;">
+<rect x="784" y="76" width="310" height="148" rx="8" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5" filter="url(#card-shadow)"/>
+<path d="M 784 84 Q 784 76 792 76 L 1086 76 Q 1094 76 1094 84 L 1094 110 L 784 110 Z" fill="#b45309"/>
+<text x="794" y="98" font-size="12.5" font-weight="700" fill="#ffffff">NHA_CUNG_CAP</text>
+<rect x="794" y="116" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="805" y="126" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<text x="820" y="126" font-size="11" font-weight="700" fill="#0f172a">MaNCC</text>
+<text x="1086" y="126" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="785" y="133" width="308" height="20" fill="#f8fafc"/>
+<text x="794" y="146" font-size="11" font-weight="400" fill="#334155">TenNCC</text>
+<text x="1086" y="146" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(255)</text>
+<text x="794" y="166" font-size="11" font-weight="400" fill="#334155">SoDienThoai</text>
+<text x="1086" y="166" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="785" y="173" width="308" height="20" fill="#f8fafc"/>
+<text x="794" y="186" font-size="11" font-weight="400" fill="#334155">DiaChi</text>
+<text x="1086" y="186" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(500)</text>
+<text x="794" y="206" font-size="11" font-weight="700" fill="#047857">TrangThai *</text>
+<text x="1086" y="206" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(50)</text>
+</g>
+<g class="erd-card" data-table="PHIEU_NHAP" data-group="Nhập hàng &amp; Nhà cung cấp" style="cursor:pointer;">
+<rect x="784" y="250" width="310" height="348" rx="8" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5" filter="url(#card-shadow)"/>
+<path d="M 784 258 Q 784 250 792 250 L 1086 250 Q 1094 250 1094 258 L 1094 284 L 784 284 Z" fill="#b45309"/>
+<text x="794" y="272" font-size="12.5" font-weight="700" fill="#ffffff">PHIEU_NHAP</text>
+<rect x="794" y="290" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="805" y="300" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<text x="820" y="300" font-size="11" font-weight="700" fill="#0f172a">MaPN</text>
+<text x="1086" y="300" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="785" y="307" width="308" height="20" fill="#f8fafc"/>
+<rect x="794" y="310" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="805" y="320" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="820" y="320" font-size="11" font-weight="400" fill="#334155">MaKho</text>
+<text x="1086" y="320" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="794" y="330" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="805" y="340" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="820" y="340" font-size="11" font-weight="400" fill="#334155">MaNCC</text>
+<text x="1086" y="340" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="785" y="347" width="308" height="20" fill="#f8fafc"/>
+<text x="794" y="360" font-size="11" font-weight="400" fill="#334155">NgayTao</text>
+<text x="1086" y="360" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+<rect x="794" y="370" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="805" y="380" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="820" y="380" font-size="11" font-weight="400" fill="#334155">NguoiTao</text>
+<text x="1086" y="380" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="785" y="387" width="308" height="20" fill="#f8fafc"/>
+<rect x="794" y="390" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="805" y="400" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="820" y="400" font-size="11" font-weight="400" fill="#334155">NguoiDuyet</text>
+<text x="1086" y="400" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<text x="794" y="420" font-size="11" font-weight="400" fill="#334155">TrangThai</text>
+<text x="1086" y="420" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(50)</text>
+<rect x="785" y="427" width="308" height="20" fill="#f8fafc"/>
+<text x="794" y="440" font-size="11" font-weight="400" fill="#334155">TongTien</text>
+<text x="1086" y="440" text-anchor="end" font-size="9.5" fill="#64748b">DECIMAL(18,2)</text>
+<rect x="794" y="450" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="805" y="460" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="820" y="460" font-size="11" font-weight="700" fill="#047857">NguoiNhan *</text>
+<text x="1086" y="460" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="785" y="467" width="308" height="20" fill="#f8fafc"/>
+<text x="794" y="480" font-size="11" font-weight="700" fill="#047857">ThoiDiemNhan *</text>
+<text x="1086" y="480" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+<rect x="794" y="490" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="805" y="500" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="820" y="500" font-size="11" font-weight="700" fill="#047857">NguoiTuChoi *</text>
+<text x="1086" y="500" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="785" y="507" width="308" height="20" fill="#f8fafc"/>
+<text x="794" y="520" font-size="11" font-weight="700" fill="#047857">ThoiDiemTuChoi *</text>
+<text x="1086" y="520" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+<text x="794" y="540" font-size="11" font-weight="700" fill="#047857">LyDoTuChoi *</text>
+<text x="1086" y="540" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(500)</text>
+<rect x="785" y="547" width="308" height="20" fill="#f8fafc"/>
+<rect x="794" y="550" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="805" y="560" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="820" y="560" font-size="11" font-weight="700" fill="#047857">NguoiHuy *</text>
+<text x="1086" y="560" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<text x="794" y="580" font-size="11" font-weight="700" fill="#047857">ThoiDiemHuy *</text>
+<text x="1086" y="580" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+</g>
+<g class="erd-card" data-table="CHI_TIET_PHIEU_NHAP" data-group="Nhập hàng &amp; Nhà cung cấp" style="cursor:pointer;">
+<rect x="784" y="624" width="310" height="208" rx="8" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5" filter="url(#card-shadow)"/>
+<path d="M 784 632 Q 784 624 792 624 L 1086 624 Q 1094 624 1094 632 L 1094 658 L 784 658 Z" fill="#b45309"/>
+<text x="794" y="646" font-size="12.5" font-weight="700" fill="#ffffff">CHI_TIET_PHIEU_NHAP</text>
+<rect x="794" y="664" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="805" y="674" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<rect x="820" y="664" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="831" y="674" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="846" y="674" font-size="11" font-weight="700" fill="#0f172a">MaPN</text>
+<text x="1086" y="674" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="785" y="681" width="308" height="20" fill="#f8fafc"/>
+<rect x="794" y="684" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="805" y="694" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<rect x="820" y="684" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="831" y="694" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="846" y="694" font-size="11" font-weight="700" fill="#0f172a">MaSP</text>
+<text x="1086" y="694" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<text x="794" y="714" font-size="11" font-weight="400" fill="#334155">SoLuongDuKien</text>
+<text x="1086" y="714" text-anchor="end" font-size="9.5" fill="#64748b">INT</text>
+<rect x="785" y="721" width="308" height="20" fill="#f8fafc"/>
+<text x="794" y="734" font-size="11" font-weight="400" fill="#334155">SoLuongThucNhan</text>
+<text x="1086" y="734" text-anchor="end" font-size="9.5" fill="#64748b">INT</text>
+<text x="794" y="754" font-size="11" font-weight="400" fill="#334155">DonGiaNhap</text>
+<text x="1086" y="754" text-anchor="end" font-size="9.5" fill="#64748b">DECIMAL(18,2)</text>
+<rect x="785" y="761" width="308" height="20" fill="#f8fafc"/>
+<text x="794" y="774" font-size="11" font-weight="700" fill="#047857">SoLuongHangBanDuoc *</text>
+<text x="1086" y="774" text-anchor="end" font-size="9.5" fill="#64748b">INT</text>
+<text x="794" y="794" font-size="11" font-weight="700" fill="#047857">SoLuongHangHong *</text>
+<text x="1086" y="794" text-anchor="end" font-size="9.5" fill="#64748b">INT</text>
+<rect x="785" y="801" width="308" height="20" fill="#f8fafc"/>
+<text x="794" y="814" font-size="11" font-weight="700" fill="#047857">SoLuongChoKiemTra *</text>
+<text x="1086" y="814" text-anchor="end" font-size="9.5" fill="#64748b">INT</text>
+</g>
+<g class="erd-card" data-table="KHACH_HANG" data-group="Bán hàng, Khách hàng &amp; Đổi trả" style="cursor:pointer;">
+<rect x="1158" y="76" width="310" height="148" rx="8" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5" filter="url(#card-shadow)"/>
+<path d="M 1158 84 Q 1158 76 1166 76 L 1460 76 Q 1468 76 1468 84 L 1468 110 L 1158 110 Z" fill="#7c3aed"/>
+<text x="1168" y="98" font-size="12.5" font-weight="700" fill="#ffffff">KHACH_HANG</text>
+<rect x="1416" y="84" width="44" height="17" rx="4" fill="#fde047"/>
+<text x="1438" y="96" text-anchor="middle" font-size="9.5" font-weight="700" fill="#854d0e">MỚI</text>
+<rect x="1168" y="116" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="1179" y="126" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<text x="1194" y="126" font-size="11" font-weight="700" fill="#0f172a">MaKH</text>
+<text x="1460" y="126" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1159" y="133" width="308" height="20" fill="#f8fafc"/>
+<text x="1168" y="146" font-size="11" font-weight="400" fill="#334155">HoTen</text>
+<text x="1460" y="146" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(200)</text>
+<text x="1168" y="166" font-size="11" font-weight="400" fill="#334155">SoDienThoai</text>
+<text x="1460" y="166" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1159" y="173" width="308" height="20" fill="#f8fafc"/>
+<text x="1168" y="186" font-size="11" font-weight="400" fill="#334155">Email</text>
+<text x="1460" y="186" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(255)</text>
+<text x="1168" y="206" font-size="11" font-weight="400" fill="#334155">DiaChi</text>
+<text x="1460" y="206" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(500)</text>
+</g>
+<g class="erd-card" data-table="HOA_DON" data-group="Bán hàng, Khách hàng &amp; Đổi trả" style="cursor:pointer;">
+<rect x="1158" y="250" width="310" height="228" rx="8" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5" filter="url(#card-shadow)"/>
+<path d="M 1158 258 Q 1158 250 1166 250 L 1460 250 Q 1468 250 1468 258 L 1468 284 L 1158 284 Z" fill="#7c3aed"/>
+<text x="1168" y="272" font-size="12.5" font-weight="700" fill="#ffffff">HOA_DON</text>
+<rect x="1168" y="290" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="1179" y="300" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<text x="1194" y="300" font-size="11" font-weight="700" fill="#0f172a">MaHD</text>
+<text x="1460" y="300" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1159" y="307" width="308" height="20" fill="#f8fafc"/>
+<rect x="1168" y="310" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1179" y="320" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1194" y="320" font-size="11" font-weight="400" fill="#334155">MaChiNhanh</text>
+<text x="1460" y="320" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1168" y="330" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1179" y="340" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1194" y="340" font-size="11" font-weight="400" fill="#334155">MaNV</text>
+<text x="1460" y="340" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1159" y="347" width="308" height="20" fill="#f8fafc"/>
+<text x="1168" y="360" font-size="11" font-weight="400" fill="#334155">NgayLap</text>
+<text x="1460" y="360" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+<text x="1168" y="380" font-size="11" font-weight="400" fill="#334155">PhuongThucThanhToan</text>
+<text x="1460" y="380" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(50)</text>
+<rect x="1159" y="387" width="308" height="20" fill="#f8fafc"/>
+<text x="1168" y="400" font-size="11" font-weight="400" fill="#334155">TongTien</text>
+<text x="1460" y="400" text-anchor="end" font-size="9.5" fill="#64748b">DECIMAL(18,2)</text>
+<text x="1168" y="420" font-size="11" font-weight="400" fill="#334155">TrangThai</text>
+<text x="1460" y="420" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(50)</text>
+<rect x="1159" y="427" width="308" height="20" fill="#f8fafc"/>
+<rect x="1168" y="430" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1179" y="440" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1194" y="440" font-size="11" font-weight="700" fill="#047857">MaKH *</text>
+<text x="1460" y="440" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<text x="1168" y="460" font-size="11" font-weight="700" fill="#047857">NgayThanhToan *</text>
+<text x="1460" y="460" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+</g>
+<g class="erd-card" data-table="CT_HOA_DON" data-group="Bán hàng, Khách hàng &amp; Đổi trả" style="cursor:pointer;">
+<rect x="1158" y="504" width="310" height="208" rx="8" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5" filter="url(#card-shadow)"/>
+<path d="M 1158 512 Q 1158 504 1166 504 L 1460 504 Q 1468 504 1468 512 L 1468 538 L 1158 538 Z" fill="#7c3aed"/>
+<text x="1168" y="526" font-size="12.5" font-weight="700" fill="#ffffff">CT_HOA_DON</text>
+<rect x="1168" y="544" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="1179" y="554" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<rect x="1194" y="544" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1205" y="554" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1220" y="554" font-size="11" font-weight="700" fill="#0f172a">MaHD</text>
+<text x="1460" y="554" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1159" y="561" width="308" height="20" fill="#f8fafc"/>
+<rect x="1168" y="564" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="1179" y="574" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<rect x="1194" y="564" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1205" y="574" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1220" y="574" font-size="11" font-weight="700" fill="#0f172a">MaSP</text>
+<text x="1460" y="574" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<text x="1168" y="594" font-size="11" font-weight="400" fill="#334155">SoLuong</text>
+<text x="1460" y="594" text-anchor="end" font-size="9.5" fill="#64748b">INT</text>
+<rect x="1159" y="601" width="308" height="20" fill="#f8fafc"/>
+<text x="1168" y="614" font-size="11" font-weight="400" fill="#334155">DonGia</text>
+<text x="1460" y="614" text-anchor="end" font-size="9.5" fill="#64748b">DECIMAL(18,2)</text>
+<rect x="1168" y="624" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1179" y="634" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1194" y="634" font-size="11" font-weight="400" fill="#334155">MaKM</text>
+<text x="1460" y="634" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1159" y="641" width="308" height="20" fill="#f8fafc"/>
+<text x="1168" y="654" font-size="11" font-weight="400" fill="#334155">MucGiamGia</text>
+<text x="1460" y="654" text-anchor="end" font-size="9.5" fill="#64748b">DECIMAL(18,2)</text>
+<text x="1168" y="674" font-size="11" font-weight="400" fill="#334155">GiaBanSauGiam</text>
+<text x="1460" y="674" text-anchor="end" font-size="9.5" fill="#64748b">DECIMAL(18,2)</text>
+<rect x="1159" y="681" width="308" height="20" fill="#f8fafc"/>
+<text x="1168" y="694" font-size="11" font-weight="400" fill="#334155">ThanhTien</text>
+<text x="1460" y="694" text-anchor="end" font-size="9.5" fill="#64748b">DECIMAL(18,2)</text>
+</g>
+<g class="erd-card" data-table="PHIEU_TRA_HANG" data-group="Bán hàng, Khách hàng &amp; Đổi trả" style="cursor:pointer;">
+<rect x="1158" y="738" width="310" height="308" rx="8" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5" filter="url(#card-shadow)"/>
+<path d="M 1158 746 Q 1158 738 1166 738 L 1460 738 Q 1468 738 1468 746 L 1468 772 L 1158 772 Z" fill="#7c3aed"/>
+<text x="1168" y="760" font-size="12.5" font-weight="700" fill="#ffffff">PHIEU_TRA_HANG</text>
+<rect x="1168" y="778" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="1179" y="788" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<text x="1194" y="788" font-size="11" font-weight="700" fill="#0f172a">MaPTH</text>
+<text x="1460" y="788" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1159" y="795" width="308" height="20" fill="#f8fafc"/>
+<rect x="1168" y="798" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1179" y="808" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1194" y="808" font-size="11" font-weight="400" fill="#334155">MaHD</text>
+<text x="1460" y="808" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1168" y="818" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1179" y="828" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1194" y="828" font-size="11" font-weight="400" fill="#334155">MaChiNhanh</text>
+<text x="1460" y="828" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1159" y="835" width="308" height="20" fill="#f8fafc"/>
+<rect x="1168" y="838" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1179" y="848" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1194" y="848" font-size="11" font-weight="400" fill="#334155">MaNV</text>
+<text x="1460" y="848" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1168" y="858" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1179" y="868" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1194" y="868" font-size="11" font-weight="400" fill="#334155">NguoiXacNhan</text>
+<text x="1460" y="868" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1159" y="875" width="308" height="20" fill="#f8fafc"/>
+<text x="1168" y="888" font-size="11" font-weight="400" fill="#334155">NgayTra</text>
+<text x="1460" y="888" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+<text x="1168" y="908" font-size="11" font-weight="400" fill="#334155">TrangThai</text>
+<text x="1460" y="908" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(50)</text>
+<rect x="1159" y="915" width="308" height="20" fill="#f8fafc"/>
+<text x="1168" y="928" font-size="11" font-weight="700" fill="#047857">TongTienHoan *</text>
+<text x="1460" y="928" text-anchor="end" font-size="9.5" fill="#64748b">DECIMAL(18,2)</text>
+<rect x="1168" y="938" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1179" y="948" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1194" y="948" font-size="11" font-weight="700" fill="#047857">NguoiTuChoi *</text>
+<text x="1460" y="948" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1159" y="955" width="308" height="20" fill="#f8fafc"/>
+<text x="1168" y="968" font-size="11" font-weight="700" fill="#047857">ThoiDiemTuChoi *</text>
+<text x="1460" y="968" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+<text x="1168" y="988" font-size="11" font-weight="700" fill="#047857">LyDoTuChoi *</text>
+<text x="1460" y="988" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(500)</text>
+<rect x="1159" y="995" width="308" height="20" fill="#f8fafc"/>
+<rect x="1168" y="998" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1179" y="1008" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1194" y="1008" font-size="11" font-weight="700" fill="#047857">NguoiHuy *</text>
+<text x="1460" y="1008" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<text x="1168" y="1028" font-size="11" font-weight="700" fill="#047857">ThoiDiemHuy *</text>
+<text x="1460" y="1028" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+</g>
+<g class="erd-card" data-table="CHI_TIET_PHIEU_TRA_HANG" data-group="Bán hàng, Khách hàng &amp; Đổi trả" style="cursor:pointer;">
+<rect x="1158" y="1072" width="310" height="208" rx="8" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5" filter="url(#card-shadow)"/>
+<path d="M 1158 1080 Q 1158 1072 1166 1072 L 1460 1072 Q 1468 1072 1468 1080 L 1468 1106 L 1158 1106 Z" fill="#7c3aed"/>
+<text x="1168" y="1094" font-size="12.5" font-weight="700" fill="#ffffff">CHI_TIET_PHIEU_TRA_HANG</text>
+<rect x="1168" y="1112" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="1179" y="1122" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<rect x="1194" y="1112" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1205" y="1122" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1220" y="1122" font-size="11" font-weight="700" fill="#0f172a">MaPTH</text>
+<text x="1460" y="1122" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1159" y="1129" width="308" height="20" fill="#f8fafc"/>
+<rect x="1168" y="1132" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="1179" y="1142" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<rect x="1194" y="1132" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1205" y="1142" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1220" y="1142" font-size="11" font-weight="700" fill="#0f172a">MaSP</text>
+<text x="1460" y="1142" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<text x="1168" y="1162" font-size="11" font-weight="400" fill="#334155">SoLuongTra</text>
+<text x="1460" y="1162" text-anchor="end" font-size="9.5" fill="#64748b">INT</text>
+<rect x="1159" y="1169" width="308" height="20" fill="#f8fafc"/>
+<text x="1168" y="1182" font-size="11" font-weight="400" fill="#334155">LyDoTra</text>
+<text x="1460" y="1182" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(500)</text>
+<text x="1168" y="1202" font-size="11" font-weight="400" fill="#334155">TinhTrangHang</text>
+<text x="1460" y="1202" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(100)</text>
+<rect x="1159" y="1209" width="308" height="20" fill="#f8fafc"/>
+<text x="1168" y="1222" font-size="11" font-weight="400" fill="#334155">CachXuLy</text>
+<text x="1460" y="1222" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(100)</text>
+<rect x="1168" y="1232" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1179" y="1242" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1194" y="1242" font-size="11" font-weight="400" fill="#334155">MaSPDoi</text>
+<text x="1460" y="1242" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1159" y="1249" width="308" height="20" fill="#f8fafc"/>
+<text x="1168" y="1262" font-size="11" font-weight="400" fill="#334155">SoLuongDoi</text>
+<text x="1460" y="1262" text-anchor="end" font-size="9.5" fill="#64748b">INT</text>
+</g>
+<g class="erd-card" data-table="PHIEU_CHUYEN" data-group="Chuyển kho &amp; Hủy hàng" style="cursor:pointer;">
+<rect x="1532" y="76" width="310" height="448" rx="8" fill="#ffffff" stroke="#fda4af" stroke-width="1.5" filter="url(#card-shadow)"/>
+<path d="M 1532 84 Q 1532 76 1540 76 L 1834 76 Q 1842 76 1842 84 L 1842 110 L 1532 110 Z" fill="#be123c"/>
+<text x="1542" y="98" font-size="12.5" font-weight="700" fill="#ffffff">PHIEU_CHUYEN</text>
+<rect x="1542" y="116" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="1553" y="126" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<text x="1568" y="126" font-size="11" font-weight="700" fill="#0f172a">MaPC</text>
+<text x="1834" y="126" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1533" y="133" width="308" height="20" fill="#f8fafc"/>
+<rect x="1542" y="136" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1553" y="146" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1568" y="146" font-size="11" font-weight="400" fill="#334155">KhoGui</text>
+<text x="1834" y="146" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1542" y="156" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1553" y="166" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1568" y="166" font-size="11" font-weight="400" fill="#334155">KhoNhan</text>
+<text x="1834" y="166" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1533" y="173" width="308" height="20" fill="#f8fafc"/>
+<rect x="1542" y="176" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1553" y="186" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1568" y="186" font-size="11" font-weight="400" fill="#334155">NguoiLap</text>
+<text x="1834" y="186" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1542" y="196" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1553" y="206" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1568" y="206" font-size="11" font-weight="400" fill="#334155">NguoiDuyet</text>
+<text x="1834" y="206" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1533" y="213" width="308" height="20" fill="#f8fafc"/>
+<rect x="1542" y="216" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1553" y="226" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1568" y="226" font-size="11" font-weight="400" fill="#334155">NguoiXuat</text>
+<text x="1834" y="226" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1542" y="236" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1553" y="246" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1568" y="246" font-size="11" font-weight="400" fill="#334155">NguoiNhan</text>
+<text x="1834" y="246" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1533" y="253" width="308" height="20" fill="#f8fafc"/>
+<text x="1542" y="266" font-size="11" font-weight="400" fill="#334155">TrangThai</text>
+<text x="1834" y="266" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(50)</text>
+<text x="1542" y="286" font-size="11" font-weight="400" fill="#334155">NgayLap</text>
+<text x="1834" y="286" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+<rect x="1533" y="293" width="308" height="20" fill="#f8fafc"/>
+<text x="1542" y="306" font-size="11" font-weight="400" fill="#334155">NgayDuyet</text>
+<text x="1834" y="306" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+<text x="1542" y="326" font-size="11" font-weight="400" fill="#334155">NgayXuat</text>
+<text x="1834" y="326" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+<rect x="1533" y="333" width="308" height="20" fill="#f8fafc"/>
+<text x="1542" y="346" font-size="11" font-weight="400" fill="#334155">NgayNhan</text>
+<text x="1834" y="346" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+<rect x="1542" y="356" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1553" y="366" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1568" y="366" font-size="11" font-weight="400" fill="#334155">NguoiXuLyChenhLech</text>
+<text x="1834" y="366" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1533" y="373" width="308" height="20" fill="#f8fafc"/>
+<text x="1542" y="386" font-size="11" font-weight="400" fill="#334155">ThoiDiemXuLyChenhLech</text>
+<text x="1834" y="386" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+<text x="1542" y="406" font-size="11" font-weight="400" fill="#334155">NoiDungXuLyChenhLech</text>
+<text x="1834" y="406" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(500)</text>
+<rect x="1533" y="413" width="308" height="20" fill="#f8fafc"/>
+<rect x="1542" y="416" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1553" y="426" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1568" y="426" font-size="11" font-weight="700" fill="#047857">NguoiTuChoi *</text>
+<text x="1834" y="426" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<text x="1542" y="446" font-size="11" font-weight="700" fill="#047857">ThoiDiemTuChoi *</text>
+<text x="1834" y="446" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+<rect x="1533" y="453" width="308" height="20" fill="#f8fafc"/>
+<text x="1542" y="466" font-size="11" font-weight="700" fill="#047857">LyDoTuChoi *</text>
+<text x="1834" y="466" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(500)</text>
+<rect x="1542" y="476" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1553" y="486" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1568" y="486" font-size="11" font-weight="700" fill="#047857">NguoiHuy *</text>
+<text x="1834" y="486" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1533" y="493" width="308" height="20" fill="#f8fafc"/>
+<text x="1542" y="506" font-size="11" font-weight="700" fill="#047857">ThoiDiemHuy *</text>
+<text x="1834" y="506" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+</g>
+<g class="erd-card" data-table="CHI_TIET_PHIEU_CHUYEN" data-group="Chuyển kho &amp; Hủy hàng" style="cursor:pointer;">
+<rect x="1532" y="550" width="310" height="168" rx="8" fill="#ffffff" stroke="#fda4af" stroke-width="1.5" filter="url(#card-shadow)"/>
+<path d="M 1532 558 Q 1532 550 1540 550 L 1834 550 Q 1842 550 1842 558 L 1842 584 L 1532 584 Z" fill="#be123c"/>
+<text x="1542" y="572" font-size="12.5" font-weight="700" fill="#ffffff">CHI_TIET_PHIEU_CHUYEN</text>
+<rect x="1542" y="590" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="1553" y="600" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<rect x="1568" y="590" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1579" y="600" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1594" y="600" font-size="11" font-weight="700" fill="#0f172a">MaPC</text>
+<text x="1834" y="600" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1533" y="607" width="308" height="20" fill="#f8fafc"/>
+<rect x="1542" y="610" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="1553" y="620" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<rect x="1568" y="610" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1579" y="620" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1594" y="620" font-size="11" font-weight="700" fill="#0f172a">MaSP</text>
+<text x="1834" y="620" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<text x="1542" y="640" font-size="11" font-weight="400" fill="#334155">SoLuongXuat</text>
+<text x="1834" y="640" text-anchor="end" font-size="9.5" fill="#64748b">INT</text>
+<rect x="1533" y="647" width="308" height="20" fill="#f8fafc"/>
+<text x="1542" y="660" font-size="11" font-weight="400" fill="#334155">SoLuongDangVanChuyen</text>
+<text x="1834" y="660" text-anchor="end" font-size="9.5" fill="#64748b">INT</text>
+<text x="1542" y="680" font-size="11" font-weight="400" fill="#334155">SoLuongNhan</text>
+<text x="1834" y="680" text-anchor="end" font-size="9.5" fill="#64748b">INT</text>
+<rect x="1533" y="687" width="308" height="20" fill="#f8fafc"/>
+<text x="1542" y="700" font-size="11" font-weight="400" fill="#334155">SoLuongChenhLech</text>
+<text x="1834" y="700" text-anchor="end" font-size="9.5" fill="#64748b">INT</text>
+</g>
+<g class="erd-card" data-table="LICH_SU_TRANG_THAI_PHIEU_CHUYEN" data-group="Chuyển kho &amp; Hủy hàng" style="cursor:pointer;">
+<rect x="1532" y="744" width="310" height="168" rx="8" fill="#ffffff" stroke="#fda4af" stroke-width="1.5" filter="url(#card-shadow)"/>
+<path d="M 1532 752 Q 1532 744 1540 744 L 1834 744 Q 1842 744 1842 752 L 1842 778 L 1532 778 Z" fill="#be123c"/>
+<text x="1542" y="766" font-size="12.5" font-weight="700" fill="#ffffff">LICH_SU_TRANG_THAI_PHIEU_CHUYEN</text>
+<rect x="1790" y="752" width="44" height="17" rx="4" fill="#fde047"/>
+<text x="1812" y="764" text-anchor="middle" font-size="9.5" font-weight="700" fill="#854d0e">MỚI</text>
+<rect x="1542" y="784" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="1553" y="794" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<text x="1568" y="794" font-size="11" font-weight="700" fill="#0f172a">MaLSTT</text>
+<text x="1834" y="794" text-anchor="end" font-size="9.5" fill="#64748b">BIGINT</text>
+<rect x="1533" y="801" width="308" height="20" fill="#f8fafc"/>
+<rect x="1542" y="804" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1553" y="814" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1568" y="814" font-size="11" font-weight="400" fill="#334155">MaPC</text>
+<text x="1834" y="814" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<text x="1542" y="834" font-size="11" font-weight="400" fill="#334155">TrangThaiCu</text>
+<text x="1834" y="834" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(50)</text>
+<rect x="1533" y="841" width="308" height="20" fill="#f8fafc"/>
+<text x="1542" y="854" font-size="11" font-weight="400" fill="#334155">TrangThaiMoi</text>
+<text x="1834" y="854" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(50)</text>
+<rect x="1542" y="864" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1553" y="874" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1568" y="874" font-size="11" font-weight="400" fill="#334155">NguoiThucHien</text>
+<text x="1834" y="874" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1533" y="881" width="308" height="20" fill="#f8fafc"/>
+<text x="1542" y="894" font-size="11" font-weight="400" fill="#334155">ThoiDiem</text>
+<text x="1834" y="894" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+</g>
+<g class="erd-card" data-table="HANG_HUY" data-group="Chuyển kho &amp; Hủy hàng" style="cursor:pointer;">
+<rect x="1532" y="938" width="310" height="348" rx="8" fill="#ffffff" stroke="#fda4af" stroke-width="1.5" filter="url(#card-shadow)"/>
+<path d="M 1532 946 Q 1532 938 1540 938 L 1834 938 Q 1842 938 1842 946 L 1842 972 L 1532 972 Z" fill="#be123c"/>
+<text x="1542" y="960" font-size="12.5" font-weight="700" fill="#ffffff">HANG_HUY</text>
+<rect x="1542" y="978" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="1553" y="988" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<text x="1568" y="988" font-size="11" font-weight="700" fill="#0f172a">MaHH</text>
+<text x="1834" y="988" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1533" y="995" width="308" height="20" fill="#f8fafc"/>
+<rect x="1542" y="998" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1553" y="1008" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1568" y="1008" font-size="11" font-weight="400" fill="#334155">MaKho</text>
+<text x="1834" y="1008" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1542" y="1018" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1553" y="1028" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1568" y="1028" font-size="11" font-weight="400" fill="#334155">MaSP</text>
+<text x="1834" y="1028" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1533" y="1035" width="308" height="20" fill="#f8fafc"/>
+<text x="1542" y="1048" font-size="11" font-weight="400" fill="#334155">TrangThaiHangGoc</text>
+<text x="1834" y="1048" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(50)</text>
+<text x="1542" y="1068" font-size="11" font-weight="400" fill="#334155">SoLuong</text>
+<text x="1834" y="1068" text-anchor="end" font-size="9.5" fill="#64748b">INT</text>
+<rect x="1533" y="1075" width="308" height="20" fill="#f8fafc"/>
+<text x="1542" y="1088" font-size="11" font-weight="400" fill="#334155">LyDo</text>
+<text x="1834" y="1088" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(500)</text>
+<text x="1542" y="1108" font-size="11" font-weight="400" fill="#334155">NgayHuy</text>
+<text x="1834" y="1108" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+<rect x="1533" y="1115" width="308" height="20" fill="#f8fafc"/>
+<rect x="1542" y="1118" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1553" y="1128" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1568" y="1128" font-size="11" font-weight="400" fill="#334155">NguoiLap</text>
+<text x="1834" y="1128" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1542" y="1138" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1553" y="1148" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1568" y="1148" font-size="11" font-weight="400" fill="#334155">NguoiDuyet</text>
+<text x="1834" y="1148" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1533" y="1155" width="308" height="20" fill="#f8fafc"/>
+<text x="1542" y="1168" font-size="11" font-weight="400" fill="#334155">TrangThai</text>
+<text x="1834" y="1168" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(50)</text>
+<rect x="1542" y="1178" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1553" y="1188" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1568" y="1188" font-size="11" font-weight="700" fill="#047857">NguoiTuChoi *</text>
+<text x="1834" y="1188" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1533" y="1195" width="308" height="20" fill="#f8fafc"/>
+<text x="1542" y="1208" font-size="11" font-weight="700" fill="#047857">ThoiDiemTuChoi *</text>
+<text x="1834" y="1208" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+<text x="1542" y="1228" font-size="11" font-weight="700" fill="#047857">LyDoTuChoi *</text>
+<text x="1834" y="1228" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(500)</text>
+<rect x="1533" y="1235" width="308" height="20" fill="#f8fafc"/>
+<rect x="1542" y="1238" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1553" y="1248" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1568" y="1248" font-size="11" font-weight="700" fill="#047857">NguoiHuy *</text>
+<text x="1834" y="1248" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<text x="1542" y="1268" font-size="11" font-weight="700" fill="#047857">ThoiDiemHuy *</text>
+<text x="1834" y="1268" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+</g>
+<g class="erd-card" data-table="TON_KHO" data-group="Kiểm kê &amp; Tồn kho" style="cursor:pointer;">
+<rect x="1906" y="76" width="310" height="148" rx="8" fill="#ffffff" stroke="#5eead4" stroke-width="1.5" filter="url(#card-shadow)"/>
+<path d="M 1906 84 Q 1906 76 1914 76 L 2208 76 Q 2216 76 2216 84 L 2216 110 L 1906 110 Z" fill="#0f766e"/>
+<text x="1916" y="98" font-size="12.5" font-weight="700" fill="#ffffff">TON_KHO</text>
+<rect x="2144" y="84" width="64" height="17" rx="4" fill="#e9d5ff"/>
+<text x="2176" y="96" text-anchor="middle" font-size="9" font-weight="700" fill="#581c87">TEMPORAL</text>
+<rect x="1916" y="116" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="1927" y="126" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<rect x="1942" y="116" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1953" y="126" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1968" y="126" font-size="11" font-weight="700" fill="#0f172a">MaKho</text>
+<text x="2208" y="126" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1907" y="133" width="308" height="20" fill="#f8fafc"/>
+<rect x="1916" y="136" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="1927" y="146" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<rect x="1942" y="136" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1953" y="146" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1968" y="146" font-size="11" font-weight="700" fill="#0f172a">MaSP</text>
+<text x="2208" y="146" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1916" y="156" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="1927" y="166" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<text x="1942" y="166" font-size="11" font-weight="700" fill="#0f172a">TrangThaiHang</text>
+<text x="2208" y="166" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(50)</text>
+<rect x="1907" y="173" width="308" height="20" fill="#f8fafc"/>
+<text x="1916" y="186" font-size="11" font-weight="400" fill="#334155">SoLuongTon</text>
+<text x="2208" y="186" text-anchor="end" font-size="9.5" fill="#64748b">INT</text>
+<text x="1916" y="206" font-size="11" font-weight="400" fill="#334155">NgayCapNhat</text>
+<text x="2208" y="206" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+</g>
+<g class="erd-card" data-table="LICH_SU_BIEN_DONG_TON_KHO" data-group="Kiểm kê &amp; Tồn kho" style="cursor:pointer;">
+<rect x="1906" y="250" width="310" height="268" rx="8" fill="#ffffff" stroke="#5eead4" stroke-width="1.5" filter="url(#card-shadow)"/>
+<path d="M 1906 258 Q 1906 250 1914 250 L 2208 250 Q 2216 250 2216 258 L 2216 284 L 1906 284 Z" fill="#0f766e"/>
+<text x="1916" y="272" font-size="12.5" font-weight="700" fill="#ffffff">LICH_SU_BIEN_DONG_TON_KHO</text>
+<rect x="1916" y="290" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="1927" y="300" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<text x="1942" y="300" font-size="11" font-weight="700" fill="#0f172a">MaBD</text>
+<text x="2208" y="300" text-anchor="end" font-size="9.5" fill="#64748b">INT</text>
+<rect x="1907" y="307" width="308" height="20" fill="#f8fafc"/>
+<rect x="1916" y="310" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1927" y="320" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1942" y="320" font-size="11" font-weight="400" fill="#334155">MaKho</text>
+<text x="2208" y="320" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1916" y="330" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1927" y="340" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1942" y="340" font-size="11" font-weight="400" fill="#334155">MaSP</text>
+<text x="2208" y="340" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1907" y="347" width="308" height="20" fill="#f8fafc"/>
+<text x="1916" y="360" font-size="11" font-weight="400" fill="#334155">LoaiNghiepVu</text>
+<text x="2208" y="360" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(100)</text>
+<text x="1916" y="380" font-size="11" font-weight="400" fill="#334155">SoLuongTruoc</text>
+<text x="2208" y="380" text-anchor="end" font-size="9.5" fill="#64748b">INT</text>
+<rect x="1907" y="387" width="308" height="20" fill="#f8fafc"/>
+<text x="1916" y="400" font-size="11" font-weight="400" fill="#334155">SoLuongThayDoi</text>
+<text x="2208" y="400" text-anchor="end" font-size="9.5" fill="#64748b">INT</text>
+<text x="1916" y="420" font-size="11" font-weight="400" fill="#334155">SoLuongSau</text>
+<text x="2208" y="420" text-anchor="end" font-size="9.5" fill="#64748b">INT</text>
+<rect x="1907" y="427" width="308" height="20" fill="#f8fafc"/>
+<text x="1916" y="440" font-size="11" font-weight="400" fill="#334155">TrangThaiHang</text>
+<text x="2208" y="440" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(50)</text>
+<text x="1916" y="460" font-size="11" font-weight="400" fill="#334155">MaChungTu</text>
+<text x="2208" y="460" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1907" y="467" width="308" height="20" fill="#f8fafc"/>
+<text x="1916" y="480" font-size="11" font-weight="400" fill="#334155">ThoiGian</text>
+<text x="2208" y="480" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+<rect x="1916" y="490" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1927" y="500" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1942" y="500" font-size="11" font-weight="400" fill="#334155">NguoiThucHien</text>
+<text x="2208" y="500" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+</g>
+<g class="erd-card" data-table="PHIEU_KIEM_KE" data-group="Kiểm kê &amp; Tồn kho" style="cursor:pointer;">
+<rect x="1906" y="544" width="310" height="288" rx="8" fill="#ffffff" stroke="#5eead4" stroke-width="1.5" filter="url(#card-shadow)"/>
+<path d="M 1906 552 Q 1906 544 1914 544 L 2208 544 Q 2216 544 2216 552 L 2216 578 L 1906 578 Z" fill="#0f766e"/>
+<text x="1916" y="566" font-size="12.5" font-weight="700" fill="#ffffff">PHIEU_KIEM_KE</text>
+<rect x="1916" y="584" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="1927" y="594" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<text x="1942" y="594" font-size="11" font-weight="700" fill="#0f172a">MaPKK</text>
+<text x="2208" y="594" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1907" y="601" width="308" height="20" fill="#f8fafc"/>
+<rect x="1916" y="604" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1927" y="614" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1942" y="614" font-size="11" font-weight="400" fill="#334155">MaKho</text>
+<text x="2208" y="614" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<text x="1916" y="634" font-size="11" font-weight="400" fill="#334155">NgayKiemKe</text>
+<text x="2208" y="634" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+<rect x="1907" y="641" width="308" height="20" fill="#f8fafc"/>
+<rect x="1916" y="644" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1927" y="654" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1942" y="654" font-size="11" font-weight="400" fill="#334155">NguoiKiemKe</text>
+<text x="2208" y="654" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1916" y="664" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1927" y="674" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1942" y="674" font-size="11" font-weight="400" fill="#334155">NguoiDuyet</text>
+<text x="2208" y="674" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1907" y="681" width="308" height="20" fill="#f8fafc"/>
+<text x="1916" y="694" font-size="11" font-weight="400" fill="#334155">TrangThai</text>
+<text x="2208" y="694" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(50)</text>
+<rect x="1916" y="704" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1927" y="714" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1942" y="714" font-size="11" font-weight="700" fill="#047857">NguoiLap *</text>
+<text x="2208" y="714" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1907" y="721" width="308" height="20" fill="#f8fafc"/>
+<rect x="1916" y="724" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1927" y="734" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1942" y="734" font-size="11" font-weight="700" fill="#047857">NguoiTuChoi *</text>
+<text x="2208" y="734" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<text x="1916" y="754" font-size="11" font-weight="700" fill="#047857">ThoiDiemTuChoi *</text>
+<text x="2208" y="754" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+<rect x="1907" y="761" width="308" height="20" fill="#f8fafc"/>
+<text x="1916" y="774" font-size="11" font-weight="700" fill="#047857">LyDoTuChoi *</text>
+<text x="2208" y="774" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(500)</text>
+<rect x="1916" y="784" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1927" y="794" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1942" y="794" font-size="11" font-weight="700" fill="#047857">NguoiHuy *</text>
+<text x="2208" y="794" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1907" y="801" width="308" height="20" fill="#f8fafc"/>
+<text x="1916" y="814" font-size="11" font-weight="700" fill="#047857">ThoiDiemHuy *</text>
+<text x="2208" y="814" text-anchor="end" font-size="9.5" fill="#64748b">DATETIME2</text>
+</g>
+<g class="erd-card" data-table="CHI_TIET_KIEM_KE" data-group="Kiểm kê &amp; Tồn kho" style="cursor:pointer;">
+<rect x="1906" y="858" width="310" height="168" rx="8" fill="#ffffff" stroke="#5eead4" stroke-width="1.5" filter="url(#card-shadow)"/>
+<path d="M 1906 866 Q 1906 858 1914 858 L 2208 858 Q 2216 858 2216 866 L 2216 892 L 1906 892 Z" fill="#0f766e"/>
+<text x="1916" y="880" font-size="12.5" font-weight="700" fill="#ffffff">CHI_TIET_KIEM_KE</text>
+<rect x="1916" y="898" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="1927" y="908" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<rect x="1942" y="898" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1953" y="908" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1968" y="908" font-size="11" font-weight="700" fill="#0f172a">MaPKK</text>
+<text x="2208" y="908" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1907" y="915" width="308" height="20" fill="#f8fafc"/>
+<rect x="1916" y="918" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="1927" y="928" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<rect x="1942" y="918" width="22" height="13" rx="3" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.7"/>
+<text x="1953" y="928" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">FK</text>
+<text x="1968" y="928" font-size="11" font-weight="700" fill="#0f172a">MaSP</text>
+<text x="2208" y="928" text-anchor="end" font-size="9.5" fill="#64748b">VARCHAR(20)</text>
+<rect x="1916" y="938" width="22" height="13" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.7"/>
+<text x="1927" y="948" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309">PK</text>
+<text x="1942" y="948" font-size="11" font-weight="700" fill="#0f172a">TrangThaiHang</text>
+<text x="2208" y="948" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(50)</text>
+<rect x="1907" y="955" width="308" height="20" fill="#f8fafc"/>
+<text x="1916" y="968" font-size="11" font-weight="400" fill="#334155">SoLuongHeThong</text>
+<text x="2208" y="968" text-anchor="end" font-size="9.5" fill="#64748b">INT</text>
+<text x="1916" y="988" font-size="11" font-weight="400" fill="#334155">SoLuongThucTe</text>
+<text x="2208" y="988" text-anchor="end" font-size="9.5" fill="#64748b">INT</text>
+<rect x="1907" y="995" width="308" height="20" fill="#f8fafc"/>
+<text x="1916" y="1008" font-size="11" font-weight="400" fill="#334155">NguyenNhan</text>
+<text x="2208" y="1008" text-anchor="end" font-size="9.5" fill="#64748b">NVARCHAR(500)</text>
+</g>
+</g>
+</svg></div>
+</div>
+<main>
+  <h2>Từ điển dữ liệu chi tiết 26 bảng (trích trực tiếp từ SQL Server)</h2>
+  <div class="dict-grid" id="dictGrid">
+        <div class="dict-card" id="tbl-CHI_NHANH" data-name="chi_nhanh">
+          <div class="dict-head" style="border-left:5px solid #1d4ed8;background:#eff6ff;">
+            <strong>CHI_NHANH</strong> <span class="grp-tag" style="color:#1d4ed8;">(Tổ chức & Nhân sự)</span>
+            <span class="cnt">4 cột · 0 FK</span>
+          </div>
+          <table><thead><tr><th>Tên cột &amp; Ràng buộc</th><th>Kiểu dữ liệu</th><th>Null</th></tr></thead>
+          <tbody><tr><td><code>MaChiNhanh</code> <span class="b pk">PK</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>TenChiNhanh</code> </td><td><code>NVARCHAR(200)</code></td><td>NOT NULL</td></tr><tr><td><code>DiaChi</code> </td><td><code>NVARCHAR(500)</code></td><td>NULL</td></tr><tr><td><code>TrangThai</code> </td><td><code>NVARCHAR(50)</code></td><td>NOT NULL</td></tr></tbody></table>
+        </div>
+        <div class="dict-card" id="tbl-VAI_TRO" data-name="vai_tro">
+          <div class="dict-head" style="border-left:5px solid #1d4ed8;background:#eff6ff;">
+            <strong>VAI_TRO</strong> <span class="grp-tag" style="color:#1d4ed8;">(Tổ chức & Nhân sự)</span>
+            <span class="cnt">2 cột · 0 FK</span>
+          </div>
+          <table><thead><tr><th>Tên cột &amp; Ràng buộc</th><th>Kiểu dữ liệu</th><th>Null</th></tr></thead>
+          <tbody><tr><td><code>MaVaiTro</code> <span class="b pk">PK</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>TenVaiTro</code> </td><td><code>NVARCHAR(100)</code></td><td>NOT NULL</td></tr></tbody></table>
+        </div>
+        <div class="dict-card" id="tbl-KHO" data-name="kho">
+          <div class="dict-head" style="border-left:5px solid #1d4ed8;background:#eff6ff;">
+            <strong>KHO</strong> <span class="grp-tag" style="color:#1d4ed8;">(Tổ chức & Nhân sự)</span>
+            <span class="cnt">6 cột · 1 FK</span>
+          </div>
+          <table><thead><tr><th>Tên cột &amp; Ràng buộc</th><th>Kiểu dữ liệu</th><th>Null</th></tr></thead>
+          <tbody><tr><td><code>MaKho</code> <span class="b pk">PK</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>TenKho</code> </td><td><code>NVARCHAR(200)</code></td><td>NOT NULL</td></tr><tr><td><code>LoaiKho</code> </td><td><code>NVARCHAR(50)</code></td><td>NOT NULL</td></tr><tr><td><code>MaChiNhanh</code> <span class="b fk">FK → CHI_NHANH.MaChiNhanh</span></td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>DiaChiKho</code> </td><td><code>NVARCHAR(500)</code></td><td>NULL</td></tr><tr><td><code>TrangThai</code> </td><td><code>NVARCHAR(50)</code></td><td>NOT NULL</td></tr></tbody></table>
+        </div>
+        <div class="dict-card" id="tbl-NHAN_VIEN" data-name="nhan_vien">
+          <div class="dict-head" style="border-left:5px solid #1d4ed8;background:#eff6ff;">
+            <strong>NHAN_VIEN</strong> <span class="grp-tag" style="color:#1d4ed8;">(Tổ chức & Nhân sự)</span> <span class="b temp">Temporal Table (+ _LichSu)</span>
+            <span class="cnt">5 cột · 3 FK</span>
+          </div>
+          <table><thead><tr><th>Tên cột &amp; Ràng buộc</th><th>Kiểu dữ liệu</th><th>Null</th></tr></thead>
+          <tbody><tr><td><code>MaNV</code> <span class="b pk">PK</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>HoTen</code> </td><td><code>NVARCHAR(100)</code></td><td>NOT NULL</td></tr><tr><td><code>MaVaiTro</code> <span class="b fk">FK → VAI_TRO.MaVaiTro</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>MaChiNhanh</code> <span class="b fk">FK → CHI_NHANH.MaChiNhanh</span></td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>MaKho</code> <span class="b fk">FK → KHO.MaKho</span></td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr></tbody></table>
+        </div>
+        <div class="dict-card" id="tbl-TAI_KHOAN" data-name="tai_khoan">
+          <div class="dict-head" style="border-left:5px solid #1d4ed8;background:#eff6ff;">
+            <strong>TAI_KHOAN</strong> <span class="grp-tag" style="color:#1d4ed8;">(Tổ chức & Nhân sự)</span>
+            <span class="cnt">7 cột · 1 FK</span>
+          </div>
+          <table><thead><tr><th>Tên cột &amp; Ràng buộc</th><th>Kiểu dữ liệu</th><th>Null</th></tr></thead>
+          <tbody><tr><td><code>TenDangNhap</code> <span class="b pk">PK</span></td><td><code>VARCHAR(50)</code></td><td>NOT NULL</td></tr><tr><td><code>MatKhau</code> </td><td><code>VARCHAR(255)</code></td><td>NOT NULL</td></tr><tr><td><code>MaNV</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>TrangThaiHoatDong</code> </td><td><code>NVARCHAR(50)</code></td><td>NOT NULL</td></tr><tr><td><code>SoLanDangNhapSai</code> </td><td><code>INT</code></td><td>NOT NULL</td></tr><tr><td><code>SoLanSaiSauMoKhoa</code> </td><td><code>INT</code></td><td>NOT NULL</td></tr><tr><td><code>ThoiDiemKhoa</code> </td><td><code>DATETIME2</code></td><td>NULL</td></tr></tbody></table>
+        </div>
+        <div class="dict-card" id="tbl-DANH_MUC" data-name="danh_muc">
+          <div class="dict-head" style="border-left:5px solid #047857;background:#ecfdf5;">
+            <strong>DANH_MUC</strong> <span class="grp-tag" style="color:#047857;">(Sản phẩm, Giá & Khuyến mãi)</span>
+            <span class="cnt">2 cột · 0 FK</span>
+          </div>
+          <table><thead><tr><th>Tên cột &amp; Ràng buộc</th><th>Kiểu dữ liệu</th><th>Null</th></tr></thead>
+          <tbody><tr><td><code>MaDanhMuc</code> <span class="b pk">PK</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>TenDanhMuc</code> </td><td><code>NVARCHAR(200)</code></td><td>NOT NULL</td></tr></tbody></table>
+        </div>
+        <div class="dict-card" id="tbl-SAN_PHAM" data-name="san_pham">
+          <div class="dict-head" style="border-left:5px solid #047857;background:#ecfdf5;">
+            <strong>SAN_PHAM</strong> <span class="grp-tag" style="color:#047857;">(Sản phẩm, Giá & Khuyến mãi)</span> <span class="b temp">Temporal Table (+ _LichSu)</span>
+            <span class="cnt">4 cột · 1 FK</span>
+          </div>
+          <table><thead><tr><th>Tên cột &amp; Ràng buộc</th><th>Kiểu dữ liệu</th><th>Null</th></tr></thead>
+          <tbody><tr><td><code>MaSP</code> <span class="b pk">PK</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>TenSP</code> </td><td><code>NVARCHAR(255)</code></td><td>NOT NULL</td></tr><tr><td><code>MaDanhMuc</code> <span class="b fk">FK → DANH_MUC.MaDanhMuc</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>DonViTinh</code> </td><td><code>NVARCHAR(50)</code></td><td>NOT NULL</td></tr></tbody></table>
+        </div>
+        <div class="dict-card" id="tbl-LICH_SU_GIA_BAN" data-name="lich_su_gia_ban">
+          <div class="dict-head" style="border-left:5px solid #047857;background:#ecfdf5;">
+            <strong>LICH_SU_GIA_BAN</strong> <span class="grp-tag" style="color:#047857;">(Sản phẩm, Giá & Khuyến mãi)</span>
+            <span class="cnt">4 cột · 1 FK</span>
+          </div>
+          <table><thead><tr><th>Tên cột &amp; Ràng buộc</th><th>Kiểu dữ liệu</th><th>Null</th></tr></thead>
+          <tbody><tr><td><code>MaSP</code> <span class="b pk">PK</span> <span class="b fk">FK → SAN_PHAM.MaSP</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>NgayBatDauApDung</code> <span class="b pk">PK</span></td><td><code>DATETIME2</code></td><td>NOT NULL</td></tr><tr><td><code>GiaCu</code> </td><td><code>DECIMAL(18,2)</code></td><td>NOT NULL</td></tr><tr><td><code>GiaMoi</code> </td><td><code>DECIMAL(18,2)</code></td><td>NOT NULL</td></tr></tbody></table>
+        </div>
+        <div class="dict-card" id="tbl-KHUYEN_MAI" data-name="khuyen_mai">
+          <div class="dict-head" style="border-left:5px solid #047857;background:#ecfdf5;">
+            <strong>KHUYEN_MAI</strong> <span class="grp-tag" style="color:#047857;">(Sản phẩm, Giá & Khuyến mãi)</span> <span class="b temp">Temporal Table (+ _LichSu)</span>
+            <span class="cnt">5 cột · 0 FK</span>
+          </div>
+          <table><thead><tr><th>Tên cột &amp; Ràng buộc</th><th>Kiểu dữ liệu</th><th>Null</th></tr></thead>
+          <tbody><tr><td><code>MaKM</code> <span class="b pk">PK</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>TenKM</code> </td><td><code>NVARCHAR(255)</code></td><td>NOT NULL</td></tr><tr><td><code>NgayBatDau</code> </td><td><code>DATETIME2</code></td><td>NOT NULL</td></tr><tr><td><code>NgayKetThuc</code> </td><td><code>DATETIME2</code></td><td>NOT NULL</td></tr><tr><td><code>HinhThucGiamGia</code> </td><td><code>NVARCHAR(50)</code></td><td>NOT NULL</td></tr></tbody></table>
+        </div>
+        <div class="dict-card" id="tbl-CHI_TIET_KHUYEN_MAI" data-name="chi_tiet_khuyen_mai">
+          <div class="dict-head" style="border-left:5px solid #047857;background:#ecfdf5;">
+            <strong>CHI_TIET_KHUYEN_MAI</strong> <span class="grp-tag" style="color:#047857;">(Sản phẩm, Giá & Khuyến mãi)</span>
+            <span class="cnt">3 cột · 2 FK</span>
+          </div>
+          <table><thead><tr><th>Tên cột &amp; Ràng buộc</th><th>Kiểu dữ liệu</th><th>Null</th></tr></thead>
+          <tbody><tr><td><code>MaKM</code> <span class="b pk">PK</span> <span class="b fk">FK → KHUYEN_MAI.MaKM</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>MaSP</code> <span class="b pk">PK</span> <span class="b fk">FK → SAN_PHAM.MaSP</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>MucGiam</code> </td><td><code>DECIMAL(18,2)</code></td><td>NOT NULL</td></tr></tbody></table>
+        </div>
+        <div class="dict-card" id="tbl-NHA_CUNG_CAP" data-name="nha_cung_cap">
+          <div class="dict-head" style="border-left:5px solid #b45309;background:#fffbeb;">
+            <strong>NHA_CUNG_CAP</strong> <span class="grp-tag" style="color:#b45309;">(Nhập hàng & Nhà cung cấp)</span>
+            <span class="cnt">5 cột · 0 FK</span>
+          </div>
+          <table><thead><tr><th>Tên cột &amp; Ràng buộc</th><th>Kiểu dữ liệu</th><th>Null</th></tr></thead>
+          <tbody><tr><td><code>MaNCC</code> <span class="b pk">PK</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>TenNCC</code> </td><td><code>NVARCHAR(255)</code></td><td>NOT NULL</td></tr><tr><td><code>SoDienThoai</code> </td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>DiaChi</code> </td><td><code>NVARCHAR(500)</code></td><td>NULL</td></tr><tr><td><code>TrangThai</code> <span class="b new">Mở rộng TV4</span></td><td><code>NVARCHAR(50)</code></td><td>NOT NULL</td></tr></tbody></table>
+        </div>
+        <div class="dict-card" id="tbl-PHIEU_NHAP" data-name="phieu_nhap">
+          <div class="dict-head" style="border-left:5px solid #b45309;background:#fffbeb;">
+            <strong>PHIEU_NHAP</strong> <span class="grp-tag" style="color:#b45309;">(Nhập hàng & Nhà cung cấp)</span>
+            <span class="cnt">15 cột · 7 FK</span>
+          </div>
+          <table><thead><tr><th>Tên cột &amp; Ràng buộc</th><th>Kiểu dữ liệu</th><th>Null</th></tr></thead>
+          <tbody><tr><td><code>MaPN</code> <span class="b pk">PK</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>MaKho</code> <span class="b fk">FK → KHO.MaKho</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>MaNCC</code> <span class="b fk">FK → NHA_CUNG_CAP.MaNCC</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>NgayTao</code> </td><td><code>DATETIME2</code></td><td>NOT NULL</td></tr><tr><td><code>NguoiTao</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>NguoiDuyet</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span></td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>TrangThai</code> </td><td><code>NVARCHAR(50)</code></td><td>NOT NULL</td></tr><tr><td><code>TongTien</code> </td><td><code>DECIMAL(18,2)</code></td><td>NOT NULL</td></tr><tr><td><code>NguoiNhan</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span> <span class="b new">Mở rộng TV4</span></td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>ThoiDiemNhan</code> <span class="b new">Mở rộng TV4</span></td><td><code>DATETIME2</code></td><td>NULL</td></tr><tr><td><code>NguoiTuChoi</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span> <span class="b new">Mở rộng TV4</span></td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>ThoiDiemTuChoi</code> <span class="b new">Mở rộng TV4</span></td><td><code>DATETIME2</code></td><td>NULL</td></tr><tr><td><code>LyDoTuChoi</code> <span class="b new">Mở rộng TV4</span></td><td><code>NVARCHAR(500)</code></td><td>NULL</td></tr><tr><td><code>NguoiHuy</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span> <span class="b new">Mở rộng TV4</span></td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>ThoiDiemHuy</code> <span class="b new">Mở rộng TV4</span></td><td><code>DATETIME2</code></td><td>NULL</td></tr></tbody></table>
+        </div>
+        <div class="dict-card" id="tbl-CHI_TIET_PHIEU_NHAP" data-name="chi_tiet_phieu_nhap">
+          <div class="dict-head" style="border-left:5px solid #b45309;background:#fffbeb;">
+            <strong>CHI_TIET_PHIEU_NHAP</strong> <span class="grp-tag" style="color:#b45309;">(Nhập hàng & Nhà cung cấp)</span>
+            <span class="cnt">8 cột · 2 FK</span>
+          </div>
+          <table><thead><tr><th>Tên cột &amp; Ràng buộc</th><th>Kiểu dữ liệu</th><th>Null</th></tr></thead>
+          <tbody><tr><td><code>MaPN</code> <span class="b pk">PK</span> <span class="b fk">FK → PHIEU_NHAP.MaPN</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>MaSP</code> <span class="b pk">PK</span> <span class="b fk">FK → SAN_PHAM.MaSP</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>SoLuongDuKien</code> </td><td><code>INT</code></td><td>NOT NULL</td></tr><tr><td><code>SoLuongThucNhan</code> </td><td><code>INT</code></td><td>NULL</td></tr><tr><td><code>DonGiaNhap</code> </td><td><code>DECIMAL(18,2)</code></td><td>NOT NULL</td></tr><tr><td><code>SoLuongHangBanDuoc</code> <span class="b new">Mở rộng TV4</span></td><td><code>INT</code></td><td>NOT NULL</td></tr><tr><td><code>SoLuongHangHong</code> <span class="b new">Mở rộng TV4</span></td><td><code>INT</code></td><td>NOT NULL</td></tr><tr><td><code>SoLuongChoKiemTra</code> <span class="b new">Mở rộng TV4</span></td><td><code>INT</code></td><td>NOT NULL</td></tr></tbody></table>
+        </div>
+        <div class="dict-card" id="tbl-KHACH_HANG" data-name="khach_hang">
+          <div class="dict-head" style="border-left:5px solid #7c3aed;background:#f5f3ff;">
+            <strong>KHACH_HANG</strong> <span class="grp-tag" style="color:#7c3aed;">(Bán hàng, Khách hàng & Đổi trả)</span> <span class="b new">Bảng mới (Migration TV4)</span>
+            <span class="cnt">5 cột · 0 FK</span>
+          </div>
+          <table><thead><tr><th>Tên cột &amp; Ràng buộc</th><th>Kiểu dữ liệu</th><th>Null</th></tr></thead>
+          <tbody><tr><td><code>MaKH</code> <span class="b pk">PK</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>HoTen</code> </td><td><code>NVARCHAR(200)</code></td><td>NOT NULL</td></tr><tr><td><code>SoDienThoai</code> </td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>Email</code> </td><td><code>NVARCHAR(255)</code></td><td>NULL</td></tr><tr><td><code>DiaChi</code> </td><td><code>NVARCHAR(500)</code></td><td>NULL</td></tr></tbody></table>
+        </div>
+        <div class="dict-card" id="tbl-HOA_DON" data-name="hoa_don">
+          <div class="dict-head" style="border-left:5px solid #7c3aed;background:#f5f3ff;">
+            <strong>HOA_DON</strong> <span class="grp-tag" style="color:#7c3aed;">(Bán hàng, Khách hàng & Đổi trả)</span>
+            <span class="cnt">9 cột · 3 FK</span>
+          </div>
+          <table><thead><tr><th>Tên cột &amp; Ràng buộc</th><th>Kiểu dữ liệu</th><th>Null</th></tr></thead>
+          <tbody><tr><td><code>MaHD</code> <span class="b pk">PK</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>MaChiNhanh</code> <span class="b fk">FK → CHI_NHANH.MaChiNhanh</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>MaNV</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>NgayLap</code> </td><td><code>DATETIME2</code></td><td>NOT NULL</td></tr><tr><td><code>PhuongThucThanhToan</code> </td><td><code>NVARCHAR(50)</code></td><td>NOT NULL</td></tr><tr><td><code>TongTien</code> </td><td><code>DECIMAL(18,2)</code></td><td>NOT NULL</td></tr><tr><td><code>TrangThai</code> </td><td><code>NVARCHAR(50)</code></td><td>NOT NULL</td></tr><tr><td><code>MaKH</code> <span class="b fk">FK → KHACH_HANG.MaKH</span> <span class="b new">Mở rộng TV4</span></td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>NgayThanhToan</code> <span class="b new">Mở rộng TV4</span></td><td><code>DATETIME2</code></td><td>NULL</td></tr></tbody></table>
+        </div>
+        <div class="dict-card" id="tbl-CT_HOA_DON" data-name="ct_hoa_don">
+          <div class="dict-head" style="border-left:5px solid #7c3aed;background:#f5f3ff;">
+            <strong>CT_HOA_DON</strong> <span class="grp-tag" style="color:#7c3aed;">(Bán hàng, Khách hàng & Đổi trả)</span>
+            <span class="cnt">8 cột · 3 FK</span>
+          </div>
+          <table><thead><tr><th>Tên cột &amp; Ràng buộc</th><th>Kiểu dữ liệu</th><th>Null</th></tr></thead>
+          <tbody><tr><td><code>MaHD</code> <span class="b pk">PK</span> <span class="b fk">FK → HOA_DON.MaHD</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>MaSP</code> <span class="b pk">PK</span> <span class="b fk">FK → SAN_PHAM.MaSP</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>SoLuong</code> </td><td><code>INT</code></td><td>NOT NULL</td></tr><tr><td><code>DonGia</code> </td><td><code>DECIMAL(18,2)</code></td><td>NOT NULL</td></tr><tr><td><code>MaKM</code> <span class="b fk">FK → KHUYEN_MAI.MaKM</span></td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>MucGiamGia</code> </td><td><code>DECIMAL(18,2)</code></td><td>NOT NULL</td></tr><tr><td><code>GiaBanSauGiam</code> </td><td><code>DECIMAL(18,2)</code></td><td>NOT NULL</td></tr><tr><td><code>ThanhTien</code> </td><td><code>DECIMAL(18,2)</code></td><td>NOT NULL</td></tr></tbody></table>
+        </div>
+        <div class="dict-card" id="tbl-PHIEU_TRA_HANG" data-name="phieu_tra_hang">
+          <div class="dict-head" style="border-left:5px solid #7c3aed;background:#f5f3ff;">
+            <strong>PHIEU_TRA_HANG</strong> <span class="grp-tag" style="color:#7c3aed;">(Bán hàng, Khách hàng & Đổi trả)</span>
+            <span class="cnt">13 cột · 6 FK</span>
+          </div>
+          <table><thead><tr><th>Tên cột &amp; Ràng buộc</th><th>Kiểu dữ liệu</th><th>Null</th></tr></thead>
+          <tbody><tr><td><code>MaPTH</code> <span class="b pk">PK</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>MaHD</code> <span class="b fk">FK → HOA_DON.MaHD</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>MaChiNhanh</code> <span class="b fk">FK → CHI_NHANH.MaChiNhanh</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>MaNV</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>NguoiXacNhan</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span></td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>NgayTra</code> </td><td><code>DATETIME2</code></td><td>NOT NULL</td></tr><tr><td><code>TrangThai</code> </td><td><code>NVARCHAR(50)</code></td><td>NOT NULL</td></tr><tr><td><code>TongTienHoan</code> <span class="b new">Mở rộng TV4</span></td><td><code>DECIMAL(18,2)</code></td><td>NOT NULL</td></tr><tr><td><code>NguoiTuChoi</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span> <span class="b new">Mở rộng TV4</span></td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>ThoiDiemTuChoi</code> <span class="b new">Mở rộng TV4</span></td><td><code>DATETIME2</code></td><td>NULL</td></tr><tr><td><code>LyDoTuChoi</code> <span class="b new">Mở rộng TV4</span></td><td><code>NVARCHAR(500)</code></td><td>NULL</td></tr><tr><td><code>NguoiHuy</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span> <span class="b new">Mở rộng TV4</span></td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>ThoiDiemHuy</code> <span class="b new">Mở rộng TV4</span></td><td><code>DATETIME2</code></td><td>NULL</td></tr></tbody></table>
+        </div>
+        <div class="dict-card" id="tbl-CHI_TIET_PHIEU_TRA_HANG" data-name="chi_tiet_phieu_tra_hang">
+          <div class="dict-head" style="border-left:5px solid #7c3aed;background:#f5f3ff;">
+            <strong>CHI_TIET_PHIEU_TRA_HANG</strong> <span class="grp-tag" style="color:#7c3aed;">(Bán hàng, Khách hàng & Đổi trả)</span>
+            <span class="cnt">8 cột · 3 FK</span>
+          </div>
+          <table><thead><tr><th>Tên cột &amp; Ràng buộc</th><th>Kiểu dữ liệu</th><th>Null</th></tr></thead>
+          <tbody><tr><td><code>MaPTH</code> <span class="b pk">PK</span> <span class="b fk">FK → PHIEU_TRA_HANG.MaPTH</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>MaSP</code> <span class="b pk">PK</span> <span class="b fk">FK → SAN_PHAM.MaSP</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>SoLuongTra</code> </td><td><code>INT</code></td><td>NOT NULL</td></tr><tr><td><code>LyDoTra</code> </td><td><code>NVARCHAR(500)</code></td><td>NULL</td></tr><tr><td><code>TinhTrangHang</code> </td><td><code>NVARCHAR(100)</code></td><td>NOT NULL</td></tr><tr><td><code>CachXuLy</code> </td><td><code>NVARCHAR(100)</code></td><td>NOT NULL</td></tr><tr><td><code>MaSPDoi</code> <span class="b fk">FK → SAN_PHAM.MaSP</span></td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>SoLuongDoi</code> </td><td><code>INT</code></td><td>NULL</td></tr></tbody></table>
+        </div>
+        <div class="dict-card" id="tbl-PHIEU_CHUYEN" data-name="phieu_chuyen">
+          <div class="dict-head" style="border-left:5px solid #be123c;background:#fff1f2;">
+            <strong>PHIEU_CHUYEN</strong> <span class="grp-tag" style="color:#be123c;">(Chuyển kho & Hủy hàng)</span>
+            <span class="cnt">20 cột · 9 FK</span>
+          </div>
+          <table><thead><tr><th>Tên cột &amp; Ràng buộc</th><th>Kiểu dữ liệu</th><th>Null</th></tr></thead>
+          <tbody><tr><td><code>MaPC</code> <span class="b pk">PK</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>KhoGui</code> <span class="b fk">FK → KHO.MaKho</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>KhoNhan</code> <span class="b fk">FK → KHO.MaKho</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>NguoiLap</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>NguoiDuyet</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span></td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>NguoiXuat</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span></td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>NguoiNhan</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span></td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>TrangThai</code> </td><td><code>NVARCHAR(50)</code></td><td>NOT NULL</td></tr><tr><td><code>NgayLap</code> </td><td><code>DATETIME2</code></td><td>NOT NULL</td></tr><tr><td><code>NgayDuyet</code> </td><td><code>DATETIME2</code></td><td>NULL</td></tr><tr><td><code>NgayXuat</code> </td><td><code>DATETIME2</code></td><td>NULL</td></tr><tr><td><code>NgayNhan</code> </td><td><code>DATETIME2</code></td><td>NULL</td></tr><tr><td><code>NguoiXuLyChenhLech</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span></td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>ThoiDiemXuLyChenhLech</code> </td><td><code>DATETIME2</code></td><td>NULL</td></tr><tr><td><code>NoiDungXuLyChenhLech</code> </td><td><code>NVARCHAR(500)</code></td><td>NULL</td></tr><tr><td><code>NguoiTuChoi</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span> <span class="b new">Mở rộng TV4</span></td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>ThoiDiemTuChoi</code> <span class="b new">Mở rộng TV4</span></td><td><code>DATETIME2</code></td><td>NULL</td></tr><tr><td><code>LyDoTuChoi</code> <span class="b new">Mở rộng TV4</span></td><td><code>NVARCHAR(500)</code></td><td>NULL</td></tr><tr><td><code>NguoiHuy</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span> <span class="b new">Mở rộng TV4</span></td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>ThoiDiemHuy</code> <span class="b new">Mở rộng TV4</span></td><td><code>DATETIME2</code></td><td>NULL</td></tr></tbody></table>
+        </div>
+        <div class="dict-card" id="tbl-CHI_TIET_PHIEU_CHUYEN" data-name="chi_tiet_phieu_chuyen">
+          <div class="dict-head" style="border-left:5px solid #be123c;background:#fff1f2;">
+            <strong>CHI_TIET_PHIEU_CHUYEN</strong> <span class="grp-tag" style="color:#be123c;">(Chuyển kho & Hủy hàng)</span>
+            <span class="cnt">6 cột · 2 FK</span>
+          </div>
+          <table><thead><tr><th>Tên cột &amp; Ràng buộc</th><th>Kiểu dữ liệu</th><th>Null</th></tr></thead>
+          <tbody><tr><td><code>MaPC</code> <span class="b pk">PK</span> <span class="b fk">FK → PHIEU_CHUYEN.MaPC</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>MaSP</code> <span class="b pk">PK</span> <span class="b fk">FK → SAN_PHAM.MaSP</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>SoLuongXuat</code> </td><td><code>INT</code></td><td>NOT NULL</td></tr><tr><td><code>SoLuongDangVanChuyen</code> </td><td><code>INT</code></td><td>NULL</td></tr><tr><td><code>SoLuongNhan</code> </td><td><code>INT</code></td><td>NULL</td></tr><tr><td><code>SoLuongChenhLech</code> </td><td><code>INT</code></td><td>NULL</td></tr></tbody></table>
+        </div>
+        <div class="dict-card" id="tbl-LICH_SU_TRANG_THAI_PHIEU_CHUYEN" data-name="lich_su_trang_thai_phieu_chuyen">
+          <div class="dict-head" style="border-left:5px solid #be123c;background:#fff1f2;">
+            <strong>LICH_SU_TRANG_THAI_PHIEU_CHUYEN</strong> <span class="grp-tag" style="color:#be123c;">(Chuyển kho & Hủy hàng)</span> <span class="b new">Bảng mới (Migration TV4)</span>
+            <span class="cnt">6 cột · 2 FK</span>
+          </div>
+          <table><thead><tr><th>Tên cột &amp; Ràng buộc</th><th>Kiểu dữ liệu</th><th>Null</th></tr></thead>
+          <tbody><tr><td><code>MaLSTT</code> <span class="b pk">PK</span></td><td><code>BIGINT</code></td><td>NOT NULL</td></tr><tr><td><code>MaPC</code> <span class="b fk">FK → PHIEU_CHUYEN.MaPC</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>TrangThaiCu</code> </td><td><code>NVARCHAR(50)</code></td><td>NULL</td></tr><tr><td><code>TrangThaiMoi</code> </td><td><code>NVARCHAR(50)</code></td><td>NOT NULL</td></tr><tr><td><code>NguoiThucHien</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>ThoiDiem</code> </td><td><code>DATETIME2</code></td><td>NOT NULL</td></tr></tbody></table>
+        </div>
+        <div class="dict-card" id="tbl-HANG_HUY" data-name="hang_huy">
+          <div class="dict-head" style="border-left:5px solid #be123c;background:#fff1f2;">
+            <strong>HANG_HUY</strong> <span class="grp-tag" style="color:#be123c;">(Chuyển kho & Hủy hàng)</span>
+            <span class="cnt">15 cột · 6 FK</span>
+          </div>
+          <table><thead><tr><th>Tên cột &amp; Ràng buộc</th><th>Kiểu dữ liệu</th><th>Null</th></tr></thead>
+          <tbody><tr><td><code>MaHH</code> <span class="b pk">PK</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>MaKho</code> <span class="b fk">FK → KHO.MaKho</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>MaSP</code> <span class="b fk">FK → SAN_PHAM.MaSP</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>TrangThaiHangGoc</code> </td><td><code>NVARCHAR(50)</code></td><td>NOT NULL</td></tr><tr><td><code>SoLuong</code> </td><td><code>INT</code></td><td>NOT NULL</td></tr><tr><td><code>LyDo</code> </td><td><code>NVARCHAR(500)</code></td><td>NULL</td></tr><tr><td><code>NgayHuy</code> </td><td><code>DATETIME2</code></td><td>NOT NULL</td></tr><tr><td><code>NguoiLap</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>NguoiDuyet</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span></td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>TrangThai</code> </td><td><code>NVARCHAR(50)</code></td><td>NOT NULL</td></tr><tr><td><code>NguoiTuChoi</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span> <span class="b new">Mở rộng TV4</span></td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>ThoiDiemTuChoi</code> <span class="b new">Mở rộng TV4</span></td><td><code>DATETIME2</code></td><td>NULL</td></tr><tr><td><code>LyDoTuChoi</code> <span class="b new">Mở rộng TV4</span></td><td><code>NVARCHAR(500)</code></td><td>NULL</td></tr><tr><td><code>NguoiHuy</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span> <span class="b new">Mở rộng TV4</span></td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>ThoiDiemHuy</code> <span class="b new">Mở rộng TV4</span></td><td><code>DATETIME2</code></td><td>NULL</td></tr></tbody></table>
+        </div>
+        <div class="dict-card" id="tbl-TON_KHO" data-name="ton_kho">
+          <div class="dict-head" style="border-left:5px solid #0f766e;background:#f0fdfa;">
+            <strong>TON_KHO</strong> <span class="grp-tag" style="color:#0f766e;">(Kiểm kê & Tồn kho)</span> <span class="b temp">Temporal Table (+ _LichSu)</span>
+            <span class="cnt">5 cột · 2 FK</span>
+          </div>
+          <table><thead><tr><th>Tên cột &amp; Ràng buộc</th><th>Kiểu dữ liệu</th><th>Null</th></tr></thead>
+          <tbody><tr><td><code>MaKho</code> <span class="b pk">PK</span> <span class="b fk">FK → KHO.MaKho</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>MaSP</code> <span class="b pk">PK</span> <span class="b fk">FK → SAN_PHAM.MaSP</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>TrangThaiHang</code> <span class="b pk">PK</span></td><td><code>NVARCHAR(50)</code></td><td>NOT NULL</td></tr><tr><td><code>SoLuongTon</code> </td><td><code>INT</code></td><td>NOT NULL</td></tr><tr><td><code>NgayCapNhat</code> </td><td><code>DATETIME2</code></td><td>NOT NULL</td></tr></tbody></table>
+        </div>
+        <div class="dict-card" id="tbl-LICH_SU_BIEN_DONG_TON_KHO" data-name="lich_su_bien_dong_ton_kho">
+          <div class="dict-head" style="border-left:5px solid #0f766e;background:#f0fdfa;">
+            <strong>LICH_SU_BIEN_DONG_TON_KHO</strong> <span class="grp-tag" style="color:#0f766e;">(Kiểm kê & Tồn kho)</span>
+            <span class="cnt">11 cột · 3 FK</span>
+          </div>
+          <table><thead><tr><th>Tên cột &amp; Ràng buộc</th><th>Kiểu dữ liệu</th><th>Null</th></tr></thead>
+          <tbody><tr><td><code>MaBD</code> <span class="b pk">PK</span></td><td><code>INT</code></td><td>NOT NULL</td></tr><tr><td><code>MaKho</code> <span class="b fk">FK → KHO.MaKho</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>MaSP</code> <span class="b fk">FK → SAN_PHAM.MaSP</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>LoaiNghiepVu</code> </td><td><code>NVARCHAR(100)</code></td><td>NOT NULL</td></tr><tr><td><code>SoLuongTruoc</code> </td><td><code>INT</code></td><td>NOT NULL</td></tr><tr><td><code>SoLuongThayDoi</code> </td><td><code>INT</code></td><td>NOT NULL</td></tr><tr><td><code>SoLuongSau</code> </td><td><code>INT</code></td><td>NOT NULL</td></tr><tr><td><code>TrangThaiHang</code> </td><td><code>NVARCHAR(50)</code></td><td>NOT NULL</td></tr><tr><td><code>MaChungTu</code> </td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>ThoiGian</code> </td><td><code>DATETIME2</code></td><td>NOT NULL</td></tr><tr><td><code>NguoiThucHien</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr></tbody></table>
+        </div>
+        <div class="dict-card" id="tbl-PHIEU_KIEM_KE" data-name="phieu_kiem_ke">
+          <div class="dict-head" style="border-left:5px solid #0f766e;background:#f0fdfa;">
+            <strong>PHIEU_KIEM_KE</strong> <span class="grp-tag" style="color:#0f766e;">(Kiểm kê & Tồn kho)</span>
+            <span class="cnt">12 cột · 6 FK</span>
+          </div>
+          <table><thead><tr><th>Tên cột &amp; Ràng buộc</th><th>Kiểu dữ liệu</th><th>Null</th></tr></thead>
+          <tbody><tr><td><code>MaPKK</code> <span class="b pk">PK</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>MaKho</code> <span class="b fk">FK → KHO.MaKho</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>NgayKiemKe</code> </td><td><code>DATETIME2</code></td><td>NOT NULL</td></tr><tr><td><code>NguoiKiemKe</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span></td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>NguoiDuyet</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span></td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>TrangThai</code> </td><td><code>NVARCHAR(50)</code></td><td>NOT NULL</td></tr><tr><td><code>NguoiLap</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span> <span class="b new">Mở rộng TV4</span></td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>NguoiTuChoi</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span> <span class="b new">Mở rộng TV4</span></td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>ThoiDiemTuChoi</code> <span class="b new">Mở rộng TV4</span></td><td><code>DATETIME2</code></td><td>NULL</td></tr><tr><td><code>LyDoTuChoi</code> <span class="b new">Mở rộng TV4</span></td><td><code>NVARCHAR(500)</code></td><td>NULL</td></tr><tr><td><code>NguoiHuy</code> <span class="b fk">FK → NHAN_VIEN.MaNV</span> <span class="b new">Mở rộng TV4</span></td><td><code>VARCHAR(20)</code></td><td>NULL</td></tr><tr><td><code>ThoiDiemHuy</code> <span class="b new">Mở rộng TV4</span></td><td><code>DATETIME2</code></td><td>NULL</td></tr></tbody></table>
+        </div>
+        <div class="dict-card" id="tbl-CHI_TIET_KIEM_KE" data-name="chi_tiet_kiem_ke">
+          <div class="dict-head" style="border-left:5px solid #0f766e;background:#f0fdfa;">
+            <strong>CHI_TIET_KIEM_KE</strong> <span class="grp-tag" style="color:#0f766e;">(Kiểm kê & Tồn kho)</span>
+            <span class="cnt">6 cột · 2 FK</span>
+          </div>
+          <table><thead><tr><th>Tên cột &amp; Ràng buộc</th><th>Kiểu dữ liệu</th><th>Null</th></tr></thead>
+          <tbody><tr><td><code>MaPKK</code> <span class="b pk">PK</span> <span class="b fk">FK → PHIEU_KIEM_KE.MaPKK</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>MaSP</code> <span class="b pk">PK</span> <span class="b fk">FK → SAN_PHAM.MaSP</span></td><td><code>VARCHAR(20)</code></td><td>NOT NULL</td></tr><tr><td><code>TrangThaiHang</code> <span class="b pk">PK</span></td><td><code>NVARCHAR(50)</code></td><td>NOT NULL</td></tr><tr><td><code>SoLuongHeThong</code> </td><td><code>INT</code></td><td>NOT NULL</td></tr><tr><td><code>SoLuongThucTe</code> </td><td><code>INT</code></td><td>NULL</td></tr><tr><td><code>NguyenNhan</code> </td><td><code>NVARCHAR(500)</code></td><td>NULL</td></tr></tbody></table>
+        </div></div>
+</main>
+<script>
+  let zoom = 0.62;
+  const stage = document.getElementById("svg-stage");
+  function setZoom(z) { zoom = z; stage.style.transform = `scale(${zoom})`; }
+  setZoom(0.62);
+
+  const cards = document.querySelectorAll(".erd-card");
+  const edges = document.querySelectorAll(".fk-edge");
+  function clearHighlight() {
+    cards.forEach(c => c.classList.remove("dim"));
+    edges.forEach(e => { e.classList.remove("active", "dim"); });
+  }
+  cards.forEach(card => {
+    card.addEventListener("click", () => {
+      const t = card.dataset.table;
+      const related = new Set([t]);
+      edges.forEach(e => {
+        if (e.dataset.src === t || e.dataset.dst === t) {
+          e.classList.add("active"); e.classList.remove("dim");
+          related.add(e.dataset.src); related.add(e.dataset.dst);
+        } else {
+          e.classList.add("dim"); e.classList.remove("active");
+        }
+      });
+      cards.forEach(c => {
+        if (related.has(c.dataset.table)) c.classList.remove("dim");
+        else c.classList.add("dim");
+      });
+      const el = document.getElementById("tbl-" + t);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  });
+  function filterDict(q) {
+    const s = q.trim().toLowerCase();
+    document.querySelectorAll(".dict-card").forEach(c => {
+      c.style.display = (!s || c.dataset.name.includes(s)) ? "" : "none";
+    });
+  }
+</script>
+</body>
+</html>
