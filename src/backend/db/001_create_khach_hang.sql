@@ -1,0 +1,15 @@
+USE QuanLyBanHangDaChiNhanh;
+GO
+
+IF OBJECT_ID(N'dbo.KHACH_HANG', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.KHACH_HANG (
+        MaKH VARCHAR(20) NOT NULL,
+        HoTen NVARCHAR(200) NOT NULL,
+        SoDienThoai VARCHAR(20) NULL,
+        Email NVARCHAR(255) NULL,
+        DiaChi NVARCHAR(500) NULL,
+        CONSTRAINT PK_KHACH_HANG PRIMARY KEY (MaKH)
+    );
+END;
+GO
