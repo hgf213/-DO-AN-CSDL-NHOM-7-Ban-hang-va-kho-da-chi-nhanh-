@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -15,6 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_CLASS)
 class SwaggerDocumentationTest {
 
     @Autowired
@@ -55,6 +57,12 @@ class SwaggerDocumentationTest {
                 .andExpect(jsonPath("$.paths['/api/thong-ke/san-pham-ban-chay'].get").exists())
                 .andExpect(jsonPath("$.paths['/api/thong-ke/nhap-xuat-ton'].get").exists())
                 .andExpect(jsonPath("$.paths['/api/thong-ke/chi-nhanh'].get").exists())
+                .andExpect(jsonPath("$.paths['/api/thong-ke/canh-bao-ton-kho'].get").exists())
+                .andExpect(jsonPath("$.paths['/api/thong-ke/ton-kho-sp'].get").exists())
+                .andExpect(jsonPath("$.paths['/api/thong-ke/view/san-pham-ban-chay'].get").exists())
+                .andExpect(jsonPath("$.paths['/api/thong-ke/sp/doanh-thu-chi-nhanh'].get").exists())
+                .andExpect(jsonPath("$.paths['/api/thong-ke/sp/san-pham-ban-chay'].get").exists())
+                .andExpect(jsonPath("$.paths['/api/thong-ke/sp/nhap-xuat-ton'].get").exists())
                 .andExpect(jsonPath("$.paths['/api/lich-su-gia-ban'].get").exists())
                 .andExpect(jsonPath("$.paths['/api/lich-su-gia-ban'].post").exists())
                 .andExpect(jsonPath("$.paths['/api/khuyen-mai'].get").exists())

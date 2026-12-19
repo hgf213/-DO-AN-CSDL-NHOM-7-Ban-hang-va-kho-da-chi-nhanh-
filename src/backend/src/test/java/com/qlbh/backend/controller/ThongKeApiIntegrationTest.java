@@ -257,6 +257,72 @@ class ThongKeApiIntegrationTest {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    void programmabilityViewsAndProceduresReturn200ForAuthorizedRoles() throws Exception {
+        String adminLogin = jdbcTemplate.queryForObject(
+                "SELECT TOP (1) tk.TenDangNhap FROM dbo.TAI_KHOAN tk "
+                        + "JOIN dbo.NHAN_VIEN nv ON nv.MaNV = tk.MaNV "
+                        + "WHERE nv.MaVaiTro = 'VT01' AND tk.TrangThaiHoatDong = N'Đang hoạt động' "
+                        + "ORDER BY tk.TenDangNhap",
+                String.class);
+        AuthUserResponse realAdmin = AuthUserResponse.builder()
+                .tenDangNhap(adminLogin)
+                .maNV("NV01")
+                .maVaiTro("VT01")
+                .tenVaiTro("Admin")
+                .build();
+
+        mockMvc.perform(authenticated(get("/api/thong-ke/canh-bao-ton-kho"), realAdmin, "ADMIN"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data").isArray());
+
+        mockMvc.perform(authenticated(get("/api/thong-ke/ton-kho-sp"), realAdmin, "ADMIN"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data").isArray());
+
+        mockMvc.perform(authenticated(get("/api/thong-ke/ton-kho-sp"), salespersonUser(), "VT03"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data").isArray());
+
+        String otherBranchWarehouse = jdbcTemplate.queryForObject(
+                "SELECT TOP (1) MaKho FROM dbo.KHO WHERE MaChiNhanh IS NOT NULL AND MaChiNhanh <> ? ORDER BY MaKho",
+                String.class, branchId);
+        mockMvc.perform(authenticated(get("/api/thong-ke/ton-kho-sp")
+                        .param("maKho", otherBranchWarehouse), salespersonUser(), "VT03"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(authenticated(get("/api/thong-ke/view/san-pham-ban-chay")
+                        .param("limit", "5"), realAdmin, "ADMIN"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data").isArray());
+
+        mockMvc.perform(authenticated(get("/api/thong-ke/sp/doanh-thu-chi-nhanh")
+                        .param("tuNgay", "2026-01-01")
+                        .param("denNgay", "2026-12-31"), realAdmin, "ADMIN"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data").isArray());
+
+        mockMvc.perform(authenticated(get("/api/thong-ke/sp/san-pham-ban-chay")
+                        .param("tuNgay", "2026-01-01")
+                        .param("denNgay", "2026-12-31")
+                        .param("limit", "5"), realAdmin, "ADMIN"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data").isArray());
+
+        mockMvc.perform(authenticated(get("/api/thong-ke/sp/nhap-xuat-ton")
+                        .param("tuNgay", "2026-01-01")
+                        .param("denNgay", "2026-12-31"), realAdmin, "ADMIN"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data").isArray());
+    }
+
     private MockHttpServletRequestBuilder authenticated(MockHttpServletRequestBuilder request) {
         return request.with(SecurityMockMvcRequestPostProcessors.user("statistics-test").roles("ADMIN"))
                 .with(SecurityMockMvcRequestPostProcessors.csrf())
