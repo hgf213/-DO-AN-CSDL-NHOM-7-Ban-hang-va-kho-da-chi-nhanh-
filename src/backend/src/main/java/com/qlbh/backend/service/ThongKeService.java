@@ -30,9 +30,9 @@ public class ThongKeService {
             LocalDate from, LocalDate to, String requestedBranch, String grouping) {
         validateDateRange(from, to);
         String bucket = switch (grouping == null ? "ngay" : grouping.toLowerCase()) {
-            case "ngay" -> "CAST(%s AS date)";
-            case "thang" -> "DATEFROMPARTS(YEAR(%s), MONTH(%s), 1)";
-            case "nam" -> "DATEFROMPARTS(YEAR(%s), 1, 1)";
+            case "ngay" -> "CONVERT(varchar(10), %s, 23)";
+            case "thang" -> "CONVERT(varchar(10), DATEFROMPARTS(YEAR(%s), MONTH(%s), 1), 23)";
+            case "nam" -> "CONVERT(varchar(10), DATEFROMPARTS(YEAR(%s), 1, 1), 23)";
             default -> throw new IllegalArgumentException("nhomTheo phải là ngay, thang hoặc nam");
         };
         String invoiceBucket = formatBucket(bucket, "h.NgayThanhToan");
@@ -452,7 +452,7 @@ public class ThongKeService {
     @Transactional(readOnly = true)
     public List<Map<String, Object>> inventoryLookupViaSp(String requestedWarehouse, String maSP) {
         AuthUserResponse user = support.currentUser();
-        String warehouse = warehouseScope(requestedWarehouse);
+        String warehouse = warehouseReadScope(requestedWarehouse);
         String product = (maSP == null || maSP.isBlank()) ? null : maSP.trim();
         return jdbcTemplate.queryForList(
                 "EXEC dbo.sp_TraCuuTonKho @NguoiDung = ?, @MaKho = ?, @MaSP = ?",
@@ -547,19 +547,37 @@ public class ThongKeService {
     }
 
     private String warehouseScope(String requestedWarehouse) {
+        return resolveWarehouseScope(requestedWarehouse, false);
+    }
+
+    private String warehouseReadScope(String requestedWarehouse) {
+        return resolveWarehouseScope(requestedWarehouse, true);
+    }
+
+    private String resolveWarehouseScope(String requestedWarehouse, boolean allowSalesRead) {
         AuthUserResponse user = support.currentUser();
         if (requestedWarehouse != null && !requestedWarehouse.isBlank()) {
             String warehouse = requestedWarehouse.trim();
-            support.requireWarehouseAccess(warehouse);
+            if (allowSalesRead) {
+                support.requireWarehouseReadAccess(warehouse);
+            } else {
+                support.requireWarehouseAccess(warehouse);
+            }
             return warehouse;
         }
         if (!support.isGlobalAdmin(user)) {
-            String warehouse = support.hasRole(user, "VT02")
+            boolean branchScoped = support.hasRole(user, "VT02")
+                    || (allowSalesRead && support.hasRole(user, "VT03"));
+            String warehouse = branchScoped
                     ? support.queryOne(
                             "SELECT MaKho FROM dbo.KHO WHERE MaChiNhanh = ?",
                             String.class, user.getMaChiNhanh())
                     : user.getMaKho();
-            support.requireWarehouseAccess(warehouse);
+            if (allowSalesRead) {
+                support.requireWarehouseReadAccess(warehouse);
+            } else {
+                support.requireWarehouseAccess(warehouse);
+            }
             return warehouse;
         }
         return null;
