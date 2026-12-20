@@ -1,0 +1,293 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Minh chứng kiểm thử 6 API View/SP — TV4 (Trần Trọng Hiếu)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 30px; background: #f8fafc; color: #0f172a; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 13px; line-height: 1.48; }
+  .wrap { max-width: 1340px; margin: 0 auto; }
+  .header { background: linear-gradient(135deg, #0f2942 0%, #1d4ed8 100%); color: #fff; padding: 20px 24px; border-radius: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+  .header h1 { margin: 0 0 5px; font-size: 20px; }
+  .header p { margin: 2px 0; opacity: .92; font-size: 12.6px; }
+  .header code { background: rgba(255,255,255,.16); padding: 1px 6px; border-radius: 4px; font-family: Consolas, monospace; font-size: 12px; }
+  .stats { display: flex; gap: 10px; flex-shrink: 0; }
+  .stat { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.28); border-radius: 10px; padding: 9px 15px; text-align: center; min-width: 106px; }
+  .stat .num { font-size: 21px; font-weight: 800; line-height: 1.1; }
+  .stat .lbl { font-size: 11px; opacity: .92; margin-top: 2px; }
+  .section { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; }
+  .section h2 { margin: 0 0 11px; font-size: 15px; color: #0f2942; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { border: 1px solid #e2e8f0; padding: 7px 9px; text-align: left; vertical-align: middle; }
+  th { background: #f1f5f9; color: #0f2942; font-weight: 700; }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  .center { text-align: center; white-space: nowrap; }
+  .api-url { font-family: Consolas, monospace; font-size: 11.8px; font-weight: 600; color: #0f172a; }
+  .sub { font-size: 11px; color: #64748b; font-family: Consolas, monospace; margin-top: 1px; }
+  .method { display: inline-block; background: #dbeafe; color: #1d4ed8; font-weight: 800; font-size: 10px; padding: 1px 5px; border-radius: 4px; margin-right: 4px; vertical-align: middle; }
+  .pill { display: inline-block; font-weight: 700; font-size: 11px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .pill.ok, .pill.pass { background: #dcfce7; color: #166534; }
+  .pill.warn { background: #fef3c7; color: #92400e; }
+  .pill.fail { background: #fee2e2; color: #991b1b; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+  .card { border: 1px solid #e2e8f0; border-radius: 9px; overflow: hidden; background: #fcfdff; display: flex; flex-direction: column; }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 8px 11px; background: #f1f5f9; border-bottom: 1px solid #e2e8f0; }
+  .card-url { min-width: 0; word-break: break-all; }
+  .card-url code { font-family: Consolas, monospace; font-weight: 700; color: #0f172a; font-size: 11px; }
+  .card-right { white-space: nowrap; flex-shrink: 0; display: flex; align-items: center; gap: 6px; }
+  .meta { font-size: 11px; color: #475569; }
+  .card-sub { padding: 5px 11px; font-size: 11px; color: #475569; border-bottom: 1px dashed #e2e8f0; }
+  .card-sub code { font-family: Consolas, monospace; color: #0f2942; font-weight: 600; }
+  .card pre { margin: 0; padding: 9px 11px; font-family: Consolas, monospace; font-size: 10.6px; line-height: 1.38; color: #1e293b; background: #fff; flex: 1; white-space: pre-wrap; word-break: break-word; }
+  .footer { text-align: center; color: #64748b; font-size: 11.5px; margin-top: 6px; }
+  .footer code { font-family: Consolas, monospace; background: #e2e8f0; padding: 1px 5px; border-radius: 4px; color: #0f172a; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div>
+      <h1>Minh chứng kiểm thử 6 API View / Stored Procedure — TV4 (Trần Trọng Hiếu)</h1>
+      <p>CSDL: <strong>QuanLyBanHangDaChiNhanh (SQL Server)</strong> · Backend: <code>http://localhost:8080</code> · Nhánh: <code>tv4-tronghieu-dot2 (merged in PR #26 -&gt; dot-2)</code></p>
+      <p>Thời điểm chạy: <strong>2026-12-20 16:21:12 +07:00</strong> · JUnit tự động: <strong>ThongKeApiIntegrationTest 3/3 PASS · ThongKeServiceTest 3/3 PASS</strong></p>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">10/10</div><div class="lbl">HTTP Test PASS</div></div>
+      <div class="stat"><div class="num">6/6</div><div class="lbl">API 200 OK</div></div>
+      <div class="stat"><div class="num">4/4</div><div class="lbl">Vai trò (VT01–VT04)</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>1. Bảng kết quả gọi thật 6 API View/SP &amp; kiểm tra phân quyền (VT01–VT04)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th class="center">#</th>
+          <th>Endpoint &amp; Đối tượng SQL Server</th>
+          <th>Tài khoản / Vai trò</th>
+          <th class="center">HTTP Status</th>
+          <th class="center">Số dòng</th>
+          <th class="center">Thời gian</th>
+          <th class="center">Kết quả</th>
+        </tr>
+      </thead>
+      <tbody>
+              <tr>
+        <td class="center">1</td>
+        <td><div class="api-url"><span class="method">GET</span> /api/thong-ke/canh-bao-ton-kho</div><div class="sub">dbo.vw_CanhBaoTonKho</div></td>
+        <td>VT01 (admin_vana)</td>
+        <td class="center"><span class="pill ok">HTTP 200</span></td>
+        <td class="center">5 dòng</td>
+        <td class="center">50 ms</td>
+        <td class="center"><span class="pill pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td class="center">2</td>
+        <td><div class="api-url"><span class="method">GET</span> /api/thong-ke/ton-kho-sp</div><div class="sub">dbo.sp_TraCuuTonKho</div></td>
+        <td>VT01 (admin_vana)</td>
+        <td class="center"><span class="pill ok">HTTP 200</span></td>
+        <td class="center">14 dòng</td>
+        <td class="center">33 ms</td>
+        <td class="center"><span class="pill pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td class="center">3</td>
+        <td><div class="api-url"><span class="method">GET</span> /api/thong-ke/view/san-pham-ban-chay?limit=5</div><div class="sub">dbo.VW_SanPhamBanChay</div></td>
+        <td>VT01 (admin_vana)</td>
+        <td class="center"><span class="pill ok">HTTP 200</span></td>
+        <td class="center">5 dòng</td>
+        <td class="center">33 ms</td>
+        <td class="center"><span class="pill pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td class="center">4</td>
+        <td><div class="api-url"><span class="method">GET</span> /api/thong-ke/sp/doanh-thu-chi-nhanh?tuNgay=2026-01-01&amp;denNgay=2026-12-31</div><div class="sub">dbo.SP_ThongKeDoanhThuChiNhanh</div></td>
+        <td>VT01 (admin_vana)</td>
+        <td class="center"><span class="pill ok">HTTP 200</span></td>
+        <td class="center">8 dòng</td>
+        <td class="center">28 ms</td>
+        <td class="center"><span class="pill pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td class="center">5</td>
+        <td><div class="api-url"><span class="method">GET</span> /api/thong-ke/sp/san-pham-ban-chay?tuNgay=2026-01-01&amp;denNgay=2026-12-31&amp;limit=5</div><div class="sub">dbo.SP_ThongKeSanPhamBanChay</div></td>
+        <td>VT01 (admin_vana)</td>
+        <td class="center"><span class="pill ok">HTTP 200</span></td>
+        <td class="center">5 dòng</td>
+        <td class="center">39 ms</td>
+        <td class="center"><span class="pill pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td class="center">6</td>
+        <td><div class="api-url"><span class="method">GET</span> /api/thong-ke/sp/nhap-xuat-ton?tuNgay=2026-01-01&amp;denNgay=2026-12-31</div><div class="sub">dbo.SP_ThongKeNhapXuatTon</div></td>
+        <td>VT01 (admin_vana)</td>
+        <td class="center"><span class="pill ok">HTTP 200</span></td>
+        <td class="center">18 dòng</td>
+        <td class="center">33 ms</td>
+        <td class="center"><span class="pill pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td class="center">7</td>
+        <td><div class="api-url"><span class="method">GET</span> /api/thong-ke/sp/doanh-thu-chi-nhanh?tuNgay=2026-01-01&amp;denNgay=2026-12-31</div><div class="sub">dbo.SP_ThongKeDoanhThuChiNhanh</div></td>
+        <td>VT02 (ql_thib)</td>
+        <td class="center"><span class="pill ok">HTTP 200</span></td>
+        <td class="center">1 dòng</td>
+        <td class="center">25 ms</td>
+        <td class="center"><span class="pill pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td class="center">8</td>
+        <td><div class="api-url"><span class="method">GET</span> /api/thong-ke/ton-kho-sp</div><div class="sub">dbo.sp_TraCuuTonKho</div></td>
+        <td>VT03 (bh_vanc)</td>
+        <td class="center"><span class="pill ok">HTTP 200</span></td>
+        <td class="center">4 dòng</td>
+        <td class="center">23 ms</td>
+        <td class="center"><span class="pill pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td class="center">9</td>
+        <td><div class="api-url"><span class="method">GET</span> /api/thong-ke/sp/nhap-xuat-ton?tuNgay=2026-01-01&amp;denNgay=2026-12-31</div><div class="sub">dbo.SP_ThongKeNhapXuatTon</div></td>
+        <td>VT04 (kho_vane)</td>
+        <td class="center"><span class="pill ok">HTTP 200</span></td>
+        <td class="center">4 dòng</td>
+        <td class="center">23 ms</td>
+        <td class="center"><span class="pill pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td class="center">10</td>
+        <td><div class="api-url"><span class="method">GET</span> /api/thong-ke/ton-kho-sp?maKho=K02</div><div class="sub">dbo.sp_TraCuuTonKho</div></td>
+        <td>VT03 (bh_vanc)</td>
+        <td class="center"><span class="pill warn">HTTP 403</span></td>
+        <td class="center">—</td>
+        <td class="center">29 ms</td>
+        <td class="center"><span class="pill pass">PASS</span></td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>2. Trích mẫu JSON phản hồi thực tế (bản ghi đầu tiên) của 6 API View/SP</h2>
+    <div class="grid">
+            <div class="card">
+        <div class="card-head">
+          <div class="card-url"><span class="method">GET</span> <code>/api/thong-ke/canh-bao-ton-kho</code></div>
+          <div class="card-right"><span class="pill ok">HTTP 200 OK</span><span class="meta">5 dòng · 50 ms</span></div>
+        </div>
+        <div class="card-sub">SQL: <code>dbo.vw_CanhBaoTonKho</code> · Lấy cảnh b&#225;o tồn kho từ vw_CanhBaoTonKho th&#224;nh c&#244;ng</div>
+        <pre>{
+    &quot;MaKho&quot;:  &quot;K00&quot;,
+    &quot;TenKho&quot;:  &quot;Tổng Kho H&#224; Nội&quot;,
+    &quot;MaSP&quot;:  &quot;SP04&quot;,
+    &quot;TenSP&quot;:  &quot;K&#237;nh cường lực chống nh&#236;n trộm KingKong&quot;,
+    &quot;HangBanDuoc&quot;:  0,
+    &quot;ChoKiemTra&quot;:  0,
+    &quot;HangHong&quot;:  15,
+    &quot;HangHetHan&quot;:  0,
+    &quot;CanhBao&quot;:  &quot;Sắp hết h&#224;ng; C&#243; h&#224;ng hỏng/hết hạn/chờ kiểm tra chưa xử l&#253;&quot;
+}</pre>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-url"><span class="method">GET</span> <code>/api/thong-ke/ton-kho-sp</code></div>
+          <div class="card-right"><span class="pill ok">HTTP 200 OK</span><span class="meta">14 dòng · 33 ms</span></div>
+        </div>
+        <div class="card-sub">SQL: <code>dbo.sp_TraCuuTonKho</code> · Tra cứu tồn kho qua sp_TraCuuTonKho th&#224;nh c&#244;ng</div>
+        <pre>{
+    &quot;MaKho&quot;:  &quot;K00&quot;,
+    &quot;TenKho&quot;:  &quot;Tổng Kho H&#224; Nội&quot;,
+    &quot;MaSP&quot;:  &quot;SP01&quot;,
+    &quot;TenSP&quot;:  &quot;C&#225;p sạc bọc d&#249; Hoco Type-C 100W&quot;,
+    &quot;TenDanhMuc&quot;:  &quot;C&#225;p sạc bọc d&#249;&quot;,
+    &quot;HangBanDuoc&quot;:  1000,
+    &quot;ChoKiemTra&quot;:  0,
+    &quot;HangHong&quot;:  0,
+    &quot;HangHetHan&quot;:  0,
+    &quot;DangChuyenDi&quot;:  0,
+    &quot;DangChuyenDen&quot;:  0,
+    &quot;TongTonThucTe&quot;:  1000
+}</pre>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-url"><span class="method">GET</span> <code>/api/thong-ke/view/san-pham-ban-chay?limit=5</code></div>
+          <div class="card-right"><span class="pill ok">HTTP 200 OK</span><span class="meta">5 dòng · 33 ms</span></div>
+        </div>
+        <div class="card-sub">SQL: <code>dbo.VW_SanPhamBanChay</code> · Lấy top sản phẩm b&#225;n chạy từ VW_SanPhamBanChay th&#224;nh c&#244;ng</div>
+        <pre>{
+    &quot;MaSP&quot;:  &quot;SP04&quot;,
+    &quot;TenSP&quot;:  &quot;K&#237;nh cường lực chống nh&#236;n trộm KingKong&quot;,
+    &quot;TongSoLuongBan&quot;:  11,
+    &quot;TongDoanhThu&quot;:  1320000.00,
+    &quot;XepHang&quot;:  1
+}</pre>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-url"><span class="method">GET</span> <code>/api/thong-ke/sp/doanh-thu-chi-nhanh?tuNgay=2026-01-01&amp;denNgay=2026-12-31</code></div>
+          <div class="card-right"><span class="pill ok">HTTP 200 OK</span><span class="meta">8 dòng · 28 ms</span></div>
+        </div>
+        <div class="card-sub">SQL: <code>dbo.SP_ThongKeDoanhThuChiNhanh</code> · Thống k&#234; doanh thu chi nh&#225;nh qua SP_ThongKeDoanhThuChiNhanh th&#224;nh c&#244;ng</div>
+        <pre>{
+    &quot;MaChiNhanh&quot;:  &quot;CN02&quot;,
+    &quot;TenChiNhanh&quot;:  &quot;Chi nh&#225;nh AEON H&#224; Đ&#244;ng&quot;,
+    &quot;SoHoaDon&quot;:  5,
+    &quot;DoanhThu&quot;:  3580000.00,
+    &quot;TongSoLuongBan&quot;:  24,
+    &quot;TongGiamGia&quot;:  0.00
+}</pre>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-url"><span class="method">GET</span> <code>/api/thong-ke/sp/san-pham-ban-chay?tuNgay=2026-01-01&amp;denNgay=2026-12-31&amp;limit=5</code></div>
+          <div class="card-right"><span class="pill ok">HTTP 200 OK</span><span class="meta">5 dòng · 39 ms</span></div>
+        </div>
+        <div class="card-sub">SQL: <code>dbo.SP_ThongKeSanPhamBanChay</code> · Thống k&#234; sản phẩm b&#225;n chạy qua SP_ThongKeSanPhamBanChay th&#224;nh c&#244;ng</div>
+        <pre>{
+    &quot;MaSP&quot;:  &quot;SP04&quot;,
+    &quot;TenSP&quot;:  &quot;K&#237;nh cường lực chống nh&#236;n trộm KingKong&quot;,
+    &quot;TongSoLuongBan&quot;:  11,
+    &quot;TongDoanhThu&quot;:  1320000.00,
+    &quot;XepHang&quot;:  1
+}</pre>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-url"><span class="method">GET</span> <code>/api/thong-ke/sp/nhap-xuat-ton?tuNgay=2026-01-01&amp;denNgay=2026-12-31</code></div>
+          <div class="card-right"><span class="pill ok">HTTP 200 OK</span><span class="meta">18 dòng · 33 ms</span></div>
+        </div>
+        <div class="card-sub">SQL: <code>dbo.SP_ThongKeNhapXuatTon</code> · B&#225;o c&#225;o nhập-xuất-tồn qua SP_ThongKeNhapXuatTon th&#224;nh c&#244;ng</div>
+        <pre>{
+    &quot;MaKho&quot;:  &quot;K00&quot;,
+    &quot;TenKho&quot;:  &quot;Tổng Kho H&#224; Nội&quot;,
+    &quot;LoaiKho&quot;:  &quot;Tổng kho&quot;,
+    &quot;MaChiNhanh&quot;:  null,
+    &quot;TenChiNhanh&quot;:  null,
+    &quot;MaSP&quot;:  &quot;SP01&quot;,
+    &quot;TenSP&quot;:  &quot;C&#225;p sạc bọc d&#249; Hoco Type-C 100W&quot;,
+    &quot;TrangThaiHang&quot;:  &quot;H&#224;ng b&#225;n được&quot;,
+    &quot;TonDau&quot;:  900,
+    &quot;TongNhap&quot;:  100,
+    &quot;TongXuat&quot;:  0,
+    &quot;DieuChinhVaBienDongKhac&quot;:  0,
+    &quot;TongBienDong&quot;:  100,
+    &quot;TonCuoiNhatKy&quot;:  1000,
+    &quot;SoLoiLienTuc&quot;:  0,
+    &quot;SoLoiPhepTinh&quot;:  0,
+    &quot;SoNgayBienDong&quot;:  1,
+    &quot;TonCuoi&quot;:  1000,
+    &quot;ChenhLechNhatKy&quot;:  0,
+    &quot;KetQuaKiemTra&quot;:  &quot;Khớp trong nhật k&#253;&quot;
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Báo cáo sinh trực tiếp từ dữ liệu kiểm thử thực tế <code>ket_qua_6_api.json</code> · Cấu hình bảo mật: <code>spring.datasource.password=${DB_PASSWORD}</code> (không có mật khẩu cứng)
+  </div>
+</div>
+</body>
+</html>
