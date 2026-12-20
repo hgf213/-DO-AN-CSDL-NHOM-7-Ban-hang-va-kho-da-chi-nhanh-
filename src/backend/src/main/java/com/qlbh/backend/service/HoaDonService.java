@@ -100,11 +100,20 @@ public class HoaDonService {
         BigDecimal total = BigDecimal.ZERO;
         Map<String, BigDecimal> prices = new HashMap<>();
         Map<String, PromotionSelection> promotions = new HashMap<>();
-        for (InvoiceItem item : req.getChiTiet()) {
+        List<InvoiceItem> orderedItems = req.getChiTiet().stream()
+                .sorted(java.util.Comparator.comparing(
+                        item -> item.getMaSP() == null ? "" : item.getMaSP().trim()))
+                .toList();
+        for (InvoiceItem item : orderedItems) {
             support.requireText(item.getMaSP(), "Mã sản phẩm", 20);
             support.requirePositive(item.getSoLuong(), "Số lượng bán");
             String productId = item.getMaSP().trim();
             support.requireProduct(productId);
+            int available = support.currentStock(warehouseId, productId, WorkflowSupport.SELLABLE);
+            if (available < item.getSoLuong()) {
+                throw new IllegalArgumentException("Không đủ tồn kho cho sản phẩm " + productId
+                        + " ở trạng thái " + WorkflowSupport.SELLABLE);
+            }
             BigDecimal price = currentPrice(productId);
             PromotionSelection promotion = bestPromotion(productId, price);
             prices.put(productId, price);
@@ -118,7 +127,7 @@ public class HoaDonService {
                         + "VALUES (?, ?, ?, GETDATE(), ?, ?, N'Đã thanh toán', ?)",
                 req.getMaHD().trim(), branchId, user.getMaNV(), req.getPhuongThucThanhToan(), total,
                 req.getMaKH() == null || req.getMaKH().isBlank() ? null : req.getMaKH().trim());
-        for (InvoiceItem item : req.getChiTiet()) {
+        for (InvoiceItem item : orderedItems) {
             String productId = item.getMaSP().trim();
             BigDecimal unitPrice = prices.get(productId);
             PromotionSelection promotion = promotions.get(productId);

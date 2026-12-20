@@ -563,6 +563,10 @@ export const thongKeApi = {
     apiRequest<Array<Record<string, unknown>>>(
       `/api/thong-ke/ton-kho-sp${buildQuery(params)}`
     ),
+  viewSanPhamBanChay: (params?: { limit?: number }) =>
+    apiRequest<Array<Record<string, unknown>>>(
+      `/api/thong-ke/view/san-pham-ban-chay${buildQuery(params)}`
+    ),
   spDoanhThuChiNhanh: (params?: {
     tuNgay?: string;
     denNgay?: string;
