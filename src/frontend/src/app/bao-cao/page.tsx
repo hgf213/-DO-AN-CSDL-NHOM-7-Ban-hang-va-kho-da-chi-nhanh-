@@ -135,7 +135,9 @@ export default function BaoCaoPage() {
         </div>
       ),
     },
-    { key: "TongNhap", header: "Tổng nhập", className: "text-right", render: (r) => formatNumber(r.TongNhap) },
+    { key: "NhapMua", header: "Nhập mua", className: "text-right", render: (r) => formatNumber(r.NhapMua) },
+    { key: "NhapChuyen", header: "Nhập chuyển", className: "text-right", render: (r) => formatNumber(r.NhapChuyen) },
+    { key: "TongNhap", header: "Tổng nhập", className: "text-right", render: (r) => <strong>{formatNumber(r.TongNhap)}</strong> },
     { key: "XuatBan", header: "Xuất bán", className: "text-right", render: (r) => formatNumber(r.XuatBan) },
     { key: "XuatChuyen", header: "Xuất chuyển", className: "text-right", render: (r) => formatNumber(r.XuatChuyen) },
     {
@@ -150,12 +152,62 @@ export default function BaoCaoPage() {
     },
     { key: "TongXuat", header: "Tổng xuất", className: "text-right", render: (r) => <strong>{formatNumber(r.TongXuat)}</strong> },
     {
+      key: "TonHangBanDuoc",
+      header: "Tồn bán được",
+      className: "text-right",
+      render: (r) => (
+        <span className="font-medium text-[#059669] tabular-nums">
+          {formatNumber(r.TonHangBanDuoc)}
+        </span>
+      ),
+    },
+    {
+      key: "TonChoKiemTra",
+      header: "Chờ kiểm tra",
+      className: "text-right",
+      render: (r) => (
+        <span className={r.TonChoKiemTra > 0 ? "font-semibold text-[#D97706] tabular-nums" : "tabular-nums"}>
+          {formatNumber(r.TonChoKiemTra)}
+        </span>
+      ),
+    },
+    {
+      key: "TonHangHong",
+      header: "Hàng hỏng",
+      className: "text-right",
+      render: (r) => (
+        <span className={r.TonHangHong > 0 ? "font-semibold text-[#E11D48] tabular-nums" : "tabular-nums"}>
+          {formatNumber(r.TonHangHong)}
+        </span>
+      ),
+    },
+    {
+      key: "TonHangHetHan",
+      header: "Hàng hết hạn",
+      className: "text-right",
+      render: (r) => (
+        <span className={r.TonHangHetHan > 0 ? "font-semibold text-[#E11D48] tabular-nums" : "tabular-nums"}>
+          {formatNumber(r.TonHangHetHan)}
+        </span>
+      ),
+    },
+    {
       key: "TonHienTai",
       header: "Tồn hiện tại",
       className: "text-right",
       render: (r) => (
         <span className="font-bold text-[#1D4ED8] tabular-nums">
           {formatNumber(r.TonHienTai)}
+        </span>
+      ),
+    },
+    {
+      key: "DangVanChuyen",
+      header: "Đang vận chuyển",
+      className: "text-right",
+      render: (r) => (
+        <span className={r.DangVanChuyen > 0 ? "font-semibold text-[#0284C7] tabular-nums" : "tabular-nums"}>
+          {formatNumber(r.DangVanChuyen)}
         </span>
       ),
     },
