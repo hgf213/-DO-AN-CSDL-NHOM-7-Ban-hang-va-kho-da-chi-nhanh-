@@ -72,13 +72,15 @@ class CatalogApiIntegrationTest {
 
         mockMvc.perform(delete("/api/san-pham/{maSP}", productId)
                         .with(SecurityMockMvcRequestPostProcessors.user("api-test").roles("VT01"))
-                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .sessionAttr("AUTH_USER", adminSession()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
 
         mockMvc.perform(delete("/api/danh-muc/{maDanhMuc}", categoryId)
                         .with(SecurityMockMvcRequestPostProcessors.user("api-test").roles("VT01"))
-                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .sessionAttr("AUTH_USER", adminSession()))
                 .andExpect(status().isOk());
 
         mockMvc.perform(get("/api/san-pham/{maSP}", productId)
@@ -113,7 +115,9 @@ class CatalogApiIntegrationTest {
                 .andExpect(status().isOk());
 
         mockMvc.perform(delete("/api/danh-muc/{maDanhMuc}", categoryId)
-                        .with(SecurityMockMvcRequestPostProcessors.user("api-test").roles("VT01")))
+                        .with(SecurityMockMvcRequestPostProcessors.user("api-test").roles("VT01"))
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .sessionAttr("AUTH_USER", adminSession()))
                 .andExpect(status().isOk());
     }
 
@@ -149,7 +153,8 @@ class CatalogApiIntegrationTest {
 
         mockMvc.perform(post("/api/nha-cung-cap/{maNCC}/ngung-hoat-dong", supplierId)
                         .with(SecurityMockMvcRequestPostProcessors.user("api-test").roles("VT01"))
-                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .sessionAttr("AUTH_USER", adminSession()))
                 .andExpect(status().isOk());
         mockMvc.perform(get("/api/nha-cung-cap/{maNCC}", supplierId)
                         .with(SecurityMockMvcRequestPostProcessors.user("api-test").roles("VT01")))
@@ -158,7 +163,8 @@ class CatalogApiIntegrationTest {
 
         mockMvc.perform(delete("/api/nha-cung-cap/{maNCC}", supplierId)
                         .with(SecurityMockMvcRequestPostProcessors.user("api-test").roles("VT01"))
-                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .sessionAttr("AUTH_USER", adminSession()))
                 .andExpect(status().isOk());
     }
 
@@ -196,7 +202,8 @@ class CatalogApiIntegrationTest {
 
         mockMvc.perform(delete("/api/khach-hang/{maKH}", customerId)
                         .with(SecurityMockMvcRequestPostProcessors.user("api-test").roles("VT01"))
-                        .with(SecurityMockMvcRequestPostProcessors.csrf()))
+                        .with(SecurityMockMvcRequestPostProcessors.csrf())
+                        .sessionAttr("AUTH_USER", adminSession()))
                 .andExpect(status().isOk());
     }
 
@@ -301,12 +308,16 @@ class CatalogApiIntegrationTest {
                 .andExpect(status().isBadRequest());
     }
 
+    private AuthUserResponse adminSession() {
+        return AuthUserResponse.builder()
+                .tenDangNhap("api-test")
+                .maNV("NV01")
+                .maVaiTro("VT01")
+                .build();
+    }
+
     private ResultActions postJson(String url, String body) throws Exception {
-        return mockMvc.perform(post(url)
-                .with(SecurityMockMvcRequestPostProcessors.user("api-test").roles("VT01"))
-                .with(SecurityMockMvcRequestPostProcessors.csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(body));
+        return postJson(post(url), body);
     }
 
     private ResultActions postJson(org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder request,
@@ -314,6 +325,7 @@ class CatalogApiIntegrationTest {
         return mockMvc.perform(request
                 .with(SecurityMockMvcRequestPostProcessors.user("api-test").roles("VT01"))
                 .with(SecurityMockMvcRequestPostProcessors.csrf())
+                .sessionAttr("AUTH_USER", adminSession())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body));
     }
